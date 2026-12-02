@@ -75,6 +75,6 @@ Before reporting the export done:
 
 1. The file parses as JSON-LD (e.g. `rdflib.Graph().parse(path, format="json-ld")`).
 2. Every `id` that is linked to is defined in the graph, and every label in the Markdown export has its node.
-3. If the HTD-O v0.2 validator is available (`python -m htdo.validate FILE`, with `--scm core,domains,realisation` when the file has an E-SC), run it. It applies the skill's focus checks as rules H01–H19 and the SCM-O shapes to the sketch. Fix every violation; report the warnings that remain and why.
+3. If the HTD-O v0.2 validator is available (`pip install ./HTD-O` from this repository, then `htdo-validate FILE`), run it. It applies the skill's focus checks as rules H01–H19 and U01. It does not check the SCM-O sketch: if SCM-O's own tooling is installed, run it on the file as well. Fix every violation; report the warnings that remain and why.
 
 Say in the report which checks ran.

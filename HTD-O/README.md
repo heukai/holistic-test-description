@@ -130,7 +130,7 @@ Everything it does is listed in the report. The v0.1 terms remain in `htd-core.t
 
 | Example | Source | Result |
 |---|---|---|
-| `examples/lightdimmer/` | JSON-LD export of the HTD skill `grill-test-case` (v0.1, migrated; and the v0.2 export) | 0 violations; warnings are gaps of the export |
+| `examples/lightdimmer/` | JSON-LD export of the HTD skill `grill-test-case` (v0.1, migrated); the skill's current v0.2 export, `../skills/grill-test-case/examples/`, is tested in place (`tests/test_skill.py`) | 0 violations; warnings are gaps of the export |
 | `examples/gdrts/` | `../Examples/GDRTS_Time-Delay_Case` (DEMO2), text first; as RDF and as JSON (`gdrts-description.json`) | clean |
 | `examples/menb/` | `../Examples/Multi-Energy-Benchmark` and the PreCISE documentation of the ERIGrid 2.0 multi-energy network benchmark | 0 violations, warnings in `GAPS.md` |
 
