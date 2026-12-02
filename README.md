@@ -31,6 +31,16 @@ The use of these additional templates is documented in [12].
 The ![HTD-O subfolder](https://github.com/ERIGrid2/holistic-test-description/tree/master/HTD-O) holds HTD-O, the Holistic Test Description ontology (`https://w3id.org/erigrid/htd-o`), with SHACL shapes for the rules of the guideline, a JSON/YAML schema for test descriptions, worked examples, and a small Python package (`htdo`) to validate, convert and migrate descriptions.
 It lets a test description written with the templates be stored, checked and linked to system configuration models and experiment records.
 
+### Agent skills
+
+The ![skills subfolder](skills) contains agent skills (e.g. for Claude Code) that guide you through writing a Test Case and its Qualification Strategy in an interview, and outline the resulting Test Specifications. In Claude Code, install them with:
+
+```
+/plugin install holistic-test-description --marketplace ERIGrid2/holistic-test-description
+```
+
+See the [skills README](skills/README.md) for other installation options.
+
 ## License
 _Documents_: [![License: CC BY 4.0](https://licensebuttons.net/l/by/4.0/80x15.png)](https://creativecommons.org/licenses/by/4.0/)
 The documents in this project are licensed under the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/). Depending on usage, different forms of attribution are suitable. For scientific publications, we suggest to cite the paper [1] for scientific background and the latest Zenodo release [3]; for purely technical work, refer directly to this repository, ensuring it has the most current templates and guidelines.  
