@@ -45,6 +45,10 @@
       "@id": "scm:representsHTDArtifact",
       "@type": "@id"
     },
+    "configurationLevel": {
+      "@id": "scm:configurationLevel",
+      "@type": "@vocab"
+    },
     "containerConformsTo": {
       "@id": "scm:conformsTo",
       "@type": "@id"

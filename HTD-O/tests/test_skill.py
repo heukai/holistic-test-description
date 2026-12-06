@@ -53,3 +53,21 @@ def test_skill_links_stay_inside_the_plugin():
             resolved = (md.parent / target.split("#")[0]).resolve()
             assert resolved.is_relative_to(plugin.resolve()), f"{md.relative_to(plugin)}: {target}"
             assert resolved.exists(), f"{md.relative_to(plugin)}: {target}"
+
+
+def test_configurations_context_matches_the_skill_context_and_levels_agree():
+    """The example inlines scm-o.context.jsonld (plus its own prefix); every container states SCM-O's
+    configurationLevel matching its HTD system configuration type, so it is valid without SCM-O's HTD interface."""
+    import json
+    skill_ctx = json.loads((SKILL / "scm-o.context.jsonld").read_text())
+    skill_ctx = skill_ctx.get("@context", skill_ctx)
+    example = json.loads(CONFIGURATIONS.read_text())
+    ex_ctx = example["@context"]
+    assert {k: v for k, v in ex_ctx.items() if k in skill_ctx} == skill_ctx
+    assert all(isinstance(v, str) and v.startswith(("urn:", "http")) for k, v in ex_ctx.items() if k not in skill_ctx)
+    assert skill_ctx["scm"] == "https://w3id.org/scm-o#" and skill_ctx["scmd"] == "https://w3id.org/scm-o/domains#"
+    level = {"htd:TC-GSC": "scm:Generic", "htd:TS-SC": "scm:Specific", "htd:E-SC": "scm:Specific"}
+    containers = [n for n in example["graph"] if "containerSCType" in n]
+    assert containers
+    for n in containers:
+        assert n.get("configurationLevel") == level[n["containerSCType"]], n["id"]

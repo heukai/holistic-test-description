@@ -45,6 +45,10 @@
       "@id": "scm:representsHTDArtifact",
       "@type": "@id"
     },
+    "configurationLevel": {
+      "@id": "scm:configurationLevel",
+      "@type": "@vocab"
+    },
     "containerConformsTo": {
       "@id": "scm:conformsTo",
       "@type": "@id"
@@ -144,6 +148,7 @@
       "representationFormat": "htd:RDF_OWL",
       "representsArtifact": "ld:SuT",
       "containerSCType": "htd:TC-GSC",
+      "configurationLevel": "scm:Generic",
       "contains": [
         "ld:SuT-region",
         "ld:ss1",
