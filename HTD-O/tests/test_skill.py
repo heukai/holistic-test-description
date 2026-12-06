@@ -71,3 +71,25 @@ def test_configurations_context_matches_the_skill_context_and_levels_agree():
     assert containers
     for n in containers:
         assert n.get("configurationLevel") == level[n["containerSCType"]], n["id"]
+
+
+def _scmo_dir():
+    """An SCM-O checkout (heukai/system-configuration-modeling): $SCMO_DIR, or next to this repository."""
+    import os
+    for d in (os.environ.get("SCMO_DIR"), SKILL.parents[2] / "system-configuration-modeling"):
+        if d and (Path(d) / "ontologies/scm-o/contexts/configurations.context.jsonld").exists():
+            return Path(d)
+    return None
+
+
+def test_skill_context_is_scmo_configurations_context():
+    """The skill's scm-o.context.jsonld is SCM-O's published configurations context, merged with its HTD interface
+    context (core first): scmo.contexts.context(htd=True). The skill keeps this local copy so exports parse offline."""
+    import json
+    scmo = _scmo_dir()
+    if scmo is None:
+        pytest.skip("no SCM-O checkout (set SCMO_DIR)")
+    core = json.loads((scmo / "ontologies/scm-o/contexts/configurations.context.jsonld").read_text())["@context"]
+    htd = json.loads((scmo / "ontologies/scm-o/htd-interface/configurations-htd.context.jsonld").read_text())["@context"]
+    skill = json.loads((SKILL / "scm-o.context.jsonld").read_text())["@context"]
+    assert skill == {**core, **htd}

@@ -73,7 +73,7 @@ skills/                # the plugin: only this folder is copied on install
     CONFIGURATIONS.md  # TC-GSC / TS-SC / E-SC / RI-SC levels, role vs RI component, bottom-up lift
     HANDOFF.md         # output format and Test Specification seeds
     EXPORT.md          # machine-readable export: HTD-O test description (JSON) + SCM-O configurations (JSON-LD)
-    scm-o.context.jsonld  # JSON-LD context of the configurations file, inlined into each export
+    scm-o.context.jsonld  # SCM-O's configurations context (+ HTD interface), local copy inlined into each export
     examples/LightDimmer.test-description.json   # worked export: HTD-O test description
     examples/LightDimmer.configurations.jsonld   # worked export: TC-GSC sketch
 HTD-O/                 # the ontology, schema and htdo tooling the export follows (not part of the plugin)

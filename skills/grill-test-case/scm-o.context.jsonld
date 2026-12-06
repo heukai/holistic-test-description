@@ -1,7 +1,6 @@
 {
   "@context": {
     "@version": 1.1,
-    "htd": "https://w3id.org/htd-o#",
     "scm": "https://w3id.org/scm-o#",
     "scmd": "https://w3id.org/scm-o/domains#",
     "dcterms": "http://purl.org/dc/terms/",
@@ -20,33 +19,12 @@
       "@id": "dcterms:source",
       "@type": "@id"
     },
-    "scType": {
-      "@id": "htd:hasSCType",
-      "@type": "@vocab"
-    },
-    "representations": {
-      "@id": "htd:hasRepresentation",
-      "@type": "@id",
-      "@container": "@set"
-    },
-    "representationFormat": {
-      "@id": "htd:representationFormat",
-      "@type": "@vocab"
-    },
-    "conformsToGSC": {
-      "@id": "htd:conformsToGSC",
-      "@type": "@id"
-    },
-    "containerSCType": {
-      "@id": "scm:hasSCType",
-      "@type": "@vocab"
-    },
-    "representsArtifact": {
-      "@id": "scm:representsHTDArtifact",
-      "@type": "@id"
-    },
     "configurationLevel": {
       "@id": "scm:configurationLevel",
+      "@type": "@vocab"
+    },
+    "containerRole": {
+      "@id": "scm:containerRole",
       "@type": "@vocab"
     },
     "containerConformsTo": {
@@ -64,10 +42,6 @@
       "@container": "@set"
     },
     "scmIdentifier": "scm:identifier",
-    "sutRole": {
-      "@id": "htd:sutRole",
-      "@type": "@vocab"
-    },
     "terminals": {
       "@id": "scm:hasTerminal",
       "@type": "@id",
@@ -118,6 +92,36 @@
       "@id": "scm:pinsInstance",
       "@type": "@id",
       "@container": "@set"
+    },
+    "htd": "https://w3id.org/htd-o#",
+    "scType": {
+      "@id": "htd:hasSCType",
+      "@type": "@vocab"
+    },
+    "representations": {
+      "@id": "htd:hasRepresentation",
+      "@type": "@id",
+      "@container": "@set"
+    },
+    "representationFormat": {
+      "@id": "htd:representationFormat",
+      "@type": "@vocab"
+    },
+    "conformsToGSC": {
+      "@id": "htd:conformsToGSC",
+      "@type": "@id"
+    },
+    "containerSCType": {
+      "@id": "scm:hasSCType",
+      "@type": "@vocab"
+    },
+    "representsArtifact": {
+      "@id": "scm:representsHTDArtifact",
+      "@type": "@id"
+    },
+    "sutRole": {
+      "@id": "htd:sutRole",
+      "@type": "@vocab"
     }
   }
 }
