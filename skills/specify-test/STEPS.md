@@ -1,0 +1,136 @@
+# Steps, frontiers, tables
+
+Sources: the ERIGrid HTD guideline (`Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`, Test Specification section) and the Test Specification part of `Templates/ERIGrid2_Test_Description_Template.docx`, in https://github.com/ERIGrid2/holistic-test-description. Steps 6 and 7 are in `TOPOLOGY.md`.
+
+Labels used throughout the session and in all output files:
+- `F1…`: factors;
+- `KPI1…`: KPI definitions, one per target measure at least;
+- `C1…`: request constraints;
+- `S:<name>`: control function signals, by their machine-readable name;
+- `K1…`: candidates.
+
+## 1. Read and check
+
+Validate the inputs (`OUTPUT.md` checks 1–2 on the test description as read, where `htdo` is available). Show:
+- the TS seed with every seed field;
+- the criteria it qualifies (Q), contributes to (C) or is a prerequisite for (P), with their PoIs and the PoI kind;
+- its target measures with their QAs;
+- the VAs it varies and the TS's cut of the SuT figure;
+- the mode (`SKILL.md`).
+
+Frontier: which TS, if not given; missing inputs for the mode (a controller OuI without a control function description; an RI-SC that is announced but not supplied); validation findings that touch this TS.
+
+*Done:* the seed and its context are shown, validation findings are listed, and the mode is confirmed.
+
+## 2. Signals
+
+Only when the OuI is a controller. Read the control function per `CONTROL-FUNCTION.md`. Bind every input and every output to the TC-GSC role where it is measured or acted on, at a terminal where the sketch has one. Then classify each signal:
+
+| Class | Meaning | Feeds |
+|---|---|---|
+| **test signal** | driven or disturbed by the test (setpoint profile, demand step, disturbance) | step 3 (a factor) and actuation in step 6 |
+| **observed** | feeds a target metric | step 4 (a KPI variable) and observability in step 6 |
+| **fixed** | held at a value during the test (parameters, configuration) | Other parameters; a fixed factor in step 3 |
+| **internal** | read and written inside the OuI only, not reachable by the test | recorded, no binding |
+
+A signal can be both test signal and observed (a setpoint that is also logged): give both classes. An output not bound to any role needs a stated reason: unused in this TS, or internal.
+
+Binding table, printed every round from step 2 on:
+
+| Signal | In/out | Unit | Range | Update rate | Bound to (role, terminal) | Class | Note |
+|---|---|---|---|---|---|---|---|
+| `S:T_supply_meas` | in | °C | 40–90 | 1 s | ss3: Supply line, t1 | observed | feeds KPI1 |
+| `S:valve_pos_set` | out | % | 0–100 | 10 s | ss2: Substation valve, t2 | test signal + observed | actuation |
+| `S:Kp` | in | — | 0.1–5 | static | ss1: Controller (OuI) | fixed | Other parameters |
+
+*Done:* every input has a source role and every output an actuated role, or a stated reason to leave it unbound; every signal has a class.
+
+## 3. Factors
+
+The Test Case's VAs are the factor space. Turn each VA this TS varies (`varies_attribute`) into one or more concrete **factors** of the TS:
+
+- **Variable**, grounded in an object of the test system: a role's attribute, a terminal quantity, or a control function signal of class test signal or fixed. Before the TS-SC exists (steps 3–5 run before step 7), ground it in the TC-GSC role and terminal; step 8 re-grounds it in the TS-SC.
+- **Range, levels or distribution**: the VA's `variability_range` made concrete for this TS. Keep the unit.
+- **Controllability**, copied from the VA.
+- **Role in the test**: **test factor** (varied on purpose), **nuisance** (uncontrollable, or controllable but not of interest), or **fixed** (held, with its value).
+- **Handling** of a nuisance: **record** (measure it and analyse with it), **block** (group runs by it), **randomise** (spread it over runs).
+- **Provenance**: `stated_in_source` (the Test Case or the user's source gives it), `assumed` (you or the user set it in this session), or `usat` (a screened USAT factor, with its `htd:UncertaintyFactor` id).
+
+Uncontrollable VAs become nuisance factors. A screened USAT factor that refines no VA of this TS is a candidate factor: ask whether it enters as a nuisance, and record a Test Case change request when it should be a VA.
+
+Ranges are what the TS needs, not what a lab can do. Clipping to facility limits is the DoE mapping tool's job; step 7 only checks that a candidate can reach them.
+
+Factor table, printed every round from step 3 on:
+
+| Factor | From | Variable (grounded) | Range / levels / distribution | Ctrl | Role | Handling | Provenance |
+|---|---|---|---|---|---|---|---|
+| F1 | VA2 | heat demand at ss4: Consumer, t1 [kW] | 20–100 % of rated, 5 levels | controllable | test factor | — | stated_in_source |
+| F2 | VA3 | ambient temperature at ss5 [°C] | as it occurs, −10–25 | uncontrollable | nuisance | record | assumed |
+| F3 | `S:Kp` | controller gain | 1.2 | controllable | fixed | — | stated_in_source |
+
+*Done:* every VA the TS varies has a factor, or a stated reason why it is not varied here; every factor has a range, levels, a distribution or a fixed value; every nuisance has a handling.
+
+## 4. Targets and KPIs
+
+For each of the TS's target measures, write a **KPI definition draft**:
+
+- **Expression** over grounded variables: observed signals, terminal quantities, factor values. Name each variable and where it is measured.
+- **Aggregation over time** within a run (mean, max, RMS, integral, time above a limit, settling time…), with the window.
+- **Aggregation over runs** (mean with confidence interval, quantile, worst case…).
+- **Unit** and **direction**: `higher_is_better`, `lower_is_better`, or `target` (with the target value).
+- **Quality attribute**: the QA of this metric stays on the metric. A KPI can refer to a constraint's margin (e.g. distance to the return temperature limit).
+
+Propose a standard form where one exists (IEC, EN or grid-code definitions, or the control function's own objective). A target measure that is qualitative (a user rating) or cannot yet be expressed gets **text-only** with its reason.
+
+KPI table, printed every round from step 4 on:
+
+| KPI | For TM | Expression | Over time | Over runs | Unit | Direction | QA |
+|---|---|---|---|---|---|---|---|
+| KPI1 | TM1 Supply temperature deviation | `T_supply_meas − T_supply_set` | RMS over each 1 h window | mean, 95 % CI | K | lower_is_better | QA1: ≤ 2 K (stated) |
+| KPI2 | TM2 Return temperature | `T_return_meas` | mean over run | max over runs | °C | lower_is_better | QA2: result quality only |
+
+*Done:* every target measure has a KPI definition or is marked text-only with a reason; every KPI variable is grounded.
+
+## 5. Design intent
+
+State the intent; do not design the runs.
+
+- **Method family**, by the kind of PoI the TS serves:
+
+  | PoI kind | Method family | Typical baseline |
+  |---|---|---|
+  | characterization | space-filling (Latin hypercube, Sobol) or variance-based (sensitivity analysis) | nominal operating point |
+  | verification | boundary and corner cases of the specification, plus nominal | the specification's limits |
+  | validation | scenario-based: use-case scenarios, including adverse ones | the current practice or a reference controller |
+
+  A TS serving several kinds takes the strictest need of each: the corners of a verification, plus the scenarios of a validation.
+- **Baseline**: what results are compared against (nominal point, reference controller, the OuI before a change, an earlier TS).
+- **Result quality**, from the QAs: confidence level, repetitions per point, minimum number of scenarios or users (validation end criterion), and the accuracy a metric needs.
+
+Range clipping, the concrete method and the run table are the DoE tools' job.
+
+*Done:* method family, baseline and result-quality requirement are stated.
+
+## 8. Complete the Test Specification
+
+Fill every template field. Mode full: after step 7, from the chosen candidate. Modes profile and no RI: after step 6. Field table, printed in this step and in *Done*:
+
+| TS field | Slot (`OUTPUT.md`) | Content |
+|---|---|---|
+| Reference to Test Case | `test_case`, `qualifies`, `contributes_to`, `prerequisite_for` | unchanged from the seed |
+| Title of Test | `name` | the seed's subject, sharpened if the steps changed it |
+| Test Rationale | `rationale` | why this TS exists in the Qualification Strategy, plus the chosen candidate and why (mode full) |
+| Specific Test System | `test_system`, `test_system_ref` | the TS-SC: figure and container (mode full); a cut of the TC-GSC as text otherwise |
+| Target measures | `target_measures` | unchanged; KPI definitions in `test_design` |
+| Input and output parameters | `input_parameters(_ref)`, `output_parameters(_ref)` | inputs: test signals and test factors with their bindings; outputs: observed signals and KPI variables with their measurement points |
+| Test Design | `test_design`, `varies_attribute` | factors (step 3), KPI definitions (step 4), design intent (step 5), as text |
+| Initial system state | `initial_state` | operating point at the start of a run, from the baseline and the fixed factors |
+| Evolution of system state and test signals | `state_evolution` | how test signals and factors change during a run (profile, steps), from steps 2–3 |
+| Other parameters | `other_parameters` | fixed signals and fixed factors, with values; the model version for an AI controller |
+| Temporal resolution | `temporal_resolution` | below the fastest relevant update rate of a bound signal and fine enough for every KPI's time aggregation; state both |
+| Source of uncertainty | `uncertainty_sources(_ref)` | nuisance factors (their VAs or uncertainty factors) and the control function's limitations |
+| Suspension / Stopping criteria | `stopping_criteria` | QA thresholds that end a run, safety limits of the SuT and of the TS-SC (constraints of step 6), the result-quality end criterion |
+
+In mode full, write the TS-SC by lifting the chosen candidate (`TOPOLOGY.md`, *From candidate to TS-SC*) and re-ground every factor, KPI variable and signal binding in its objects. Version `1.0` (test design), status `draft` until the user settles it, then `settled`.
+
+*Done:* every field is filled, deferred with a reason, or marked not applicable.

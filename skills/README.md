@@ -5,6 +5,7 @@ Agent skills that help write ERIGrid Holistic Test Descriptions (HTD) together w
 | Skill | What it does |
 |---|---|
 | [`grill-test-case`](grill-test-case/SKILL.md) | Interviews you round by round to fill in a **Test Case**, top-down from a goal or bottom-up from an experiment (lifting the lab setup, E-SC, to the System under Test, TC-GSC): System under Test with a figure first, then typed PoIs, test criteria, metrics, variability and quality attributes. It then builds the **Qualification Strategy**: a mapping of every PoI and Test Criterion to outlined **Test Specifications**, with dependencies and sequencing. Output: one Markdown file with the Test Case, the mapping and seeded Test Specification templates, plus the same content machine-readable: an HTD-O test description (JSON, in the [HTD-O](https://github.com/ERIGrid2/holistic-test-description/tree/master/HTD-O) test-description schema) and its system configurations (SCM-O JSON-LD). |
+| [`specify-test`](specify-test/SKILL.md) | **Draft, not yet tested.** Takes one Test Specification seed from a `grill-test-case` export and completes the **Test Specification**, round by round: binds the control function's signals to the test system, turns variability attributes into concrete factors, drafts a KPI definition per target measure, and states the design intent. With a research infrastructure (RI-SC) it writes a topology request, judges the topology generator's candidates and builds the TS-SC from the chosen one. Output: the test description and configurations updated (TS completed, TS-SC, Experiment Specification seed), the topology request, and a factor file for the DoE mapping tool. Tools are named by role; their commands come from a local tool profile. |
 
 ## Install
 
@@ -76,6 +77,12 @@ skills/                # the plugin: only this folder is copied on install
     scm-o.context.jsonld  # SCM-O's configurations context (+ HTD interface), local copy inlined into each export
     examples/LightDimmer.test-description.json   # worked export: HTD-O test description
     examples/LightDimmer.configurations.jsonld   # worked export: TC-GSC sketch
+  specify-test/        # draft
+    SKILL.md           # inputs, modes, rounds, steps
+    STEPS.md           # signals, factors, KPIs, design intent, TS field table
+    CONTROL-FUNCTION.md  # reading a control function; AI-based controllers
+    TOPOLOGY.md        # topology request, generator run, selection, candidate to TS-SC
+    OUTPUT.md          # files, field mapping, factors.json, checks
 HTD-O/                 # the ontology, schema and htdo tooling the export follows (not part of the plugin)
 ```
 
