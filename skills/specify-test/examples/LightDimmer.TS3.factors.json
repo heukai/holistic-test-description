@@ -1,6 +1,6 @@
 {
   "format": "specify-test/factors",
-  "format_version": "0.2-draft",
+  "format_version": "0.3-draft",
   "test_description": "LightDimmer.test-description.json",
   "test_specification": "ld:TS3",
   "test_system_ref": "ld:TS3-SC-graph",
@@ -16,6 +16,32 @@
       "ld:TCR1b"
     ]
   },
+  "studies": [
+    {
+      "config": "LightDimmer.TS3.doe.incandescent.json",
+      "paired_with": "LightDimmer.TS3.doe.led.json",
+      "question": "how brightness, dimming range and flicker of the incandescent bulb depend on the dimming level",
+      "criteria": [
+        "ld:TCR2",
+        "ld:TCR1b"
+      ],
+      "baseline": "level 100 (undimmed), and the TS1 baseline of the same sample",
+      "repetitions": 3,
+      "blocks": "by bulb sample (F3): every sample gets every run"
+    },
+    {
+      "config": "LightDimmer.TS3.doe.led.json",
+      "paired_with": "LightDimmer.TS3.doe.incandescent.json",
+      "question": "how brightness, dimming range and flicker of the LED bulb depend on the dimming level",
+      "criteria": [
+        "ld:TCR2",
+        "ld:TCR1b"
+      ],
+      "baseline": "level 100 (undimmed), and the TS1 baseline of the same sample",
+      "repetitions": 3,
+      "blocks": "by bulb sample (F3): every sample gets every run"
+    }
+  ],
   "signals": [
     {
       "name": "S:button_contact",
@@ -88,148 +114,131 @@
   "factors": [
     {
       "id": "F1",
+      "doe": null,
       "varies_attribute": "ld:VA3",
-      "variable": {
-        "quantity": "bulb type",
-        "unit": "1",
-        "where": "ld:TS3.ss3"
-      },
+      "quantity": "bulb type",
+      "unit": "1",
+      "where": "ld:TS3.ss3",
       "role": "test",
       "controllability": "controllable",
-      "levels": [
-        "incandescent 60 W",
-        "dimmable LED 8 W"
-      ],
-      "provenance": "stated_in_source"
+      "studies": {
+        "LightDimmer.TS3.doe.incandescent.json": "incandescent 60 W",
+        "LightDimmer.TS3.doe.led.json": "dimmable LED 8 W"
+      },
+      "provenance": "assumed",
+      "provenance_note": "types stated, ratings assumed"
     },
     {
       "id": "F2",
+      "doe": "ss2_dimmer.level_perc",
       "varies_attribute": null,
       "test_case_change_request": "CR1",
-      "variable": {
-        "quantity": "dimming level, output RMS voltage relative to the 100 % level",
-        "unit": "%",
-        "where": "ld:TS3.ss2.t2"
-      },
+      "quantity": "dimming level: 100 = undimmed, 0 = the lowest level the dimmer reaches; linear in the output RMS voltage between them",
+      "unit": "%",
+      "where": "ld:TS3.ss2.t2",
       "role": "test",
       "controllability": "controllable",
-      "levels": [
-        100,
-        75,
-        50,
-        25,
-        "minimum"
+      "signal": [
+        "S:button_contact",
+        "S:dimmed_output"
       ],
-      "provenance": "assumed",
-      "nominal": 0
+      "provenance": "assumed"
     },
     {
       "id": "F3",
+      "doe": null,
       "varies_attribute": "ld:VA4",
-      "variable": {
-        "quantity": "bulb sample within type",
-        "unit": "1",
-        "where": "ld:TS3.ss3"
-      },
+      "quantity": "bulb sample within type",
+      "unit": "1",
+      "where": "ld:TS3.ss3",
       "role": "nuisance",
       "controllability": "uncontrollable",
-      "levels": [
-        "sample 1",
-        "sample 2",
-        "sample 3",
-        "sample 4",
-        "sample 5"
-      ],
       "handling": "block",
+      "expected": "5 samples per type",
       "provenance": "assumed"
     },
     {
       "id": "F4",
+      "doe": null,
       "varies_attribute": "ld:VA1",
-      "variable": {
-        "quantity": "supply voltage",
-        "unit": "V",
-        "where": "ld:TS3.ss1.t1"
-      },
+      "quantity": "supply voltage",
+      "unit": "V",
+      "where": "ld:TS3.ss1.t1",
       "role": "nuisance",
       "controllability": "uncontrollable",
-      "distribution": "normal(230, 11.5) V",
       "handling": "record",
+      "expected": "normal(230, 11.5) V",
       "provenance": "stated_in_source"
     },
     {
       "id": "F5",
+      "doe": null,
       "varies_attribute": "ld:VA2",
-      "variable": {
-        "quantity": "ambient light",
-        "unit": "W/m2 equivalent irradiance",
-        "where": "ld:TS3.ss5.t1"
-      },
+      "quantity": "ambient light",
+      "unit": "W/m2 equivalent irradiance",
+      "where": "ld:TS3.ss5.t1",
       "role": "nuisance",
       "controllability": "uncontrollable",
-      "range": [
-        100,
-        1000
-      ],
       "handling": "record",
+      "expected": "100 to 1000 W/m2 equivalent irradiance",
       "provenance": "stated_in_source"
     }
   ],
   "kpis": [
     {
       "id": "KPI1",
+      "doe": "brightness_lm",
       "target_metric": "ld:TM1",
       "expression": "Phi",
       "variables": {
         "Phi": "ld:TS3.ss3.t2"
       },
       "over_time": "mean over a 10 s steady window per level",
-      "over_runs": "mean per bulb type and level, 95 % CI",
+      "over_runs": "mean per bulb type at each sampled level, 95 % CI; curve over the level from the meta-model",
       "unit": "lm",
       "direction": "none",
       "quality_attribute": "ld:QA2"
     },
     {
       "id": "KPI2",
+      "doe": "relative_dimming_range_perc",
       "target_metric": "ld:TM2",
-      "expression": "100 * Phi(F2 = minimum) / Phi_baseline_TS1",
+      "expression": "100 * Phi / Phi_baseline_TS1",
       "variables": {
         "Phi": "ld:TS3.ss3.t2",
         "Phi_baseline_TS1": "ld:TS1: undimmed flux of the same sample"
       },
       "over_time": "mean over a 10 s steady window",
-      "over_runs": "mean per bulb type, 95 % CI",
+      "over_runs": "mean per bulb type at level 0, 95 % CI; curve over the level from the meta-model",
       "unit": "%",
       "direction": "none",
-      "quality_attribute": "ld:QA2"
+      "quality_attribute": "ld:QA2",
+      "note": "the relative dimming range is the value at level 0"
     },
     {
       "id": "KPI3",
+      "doe": "pst_lm",
       "target_metric": "ld:TM3",
       "expression": "Pst_LM(light waveform), IEC TR 61547-1",
       "variables": {
         "light waveform": "ld:TS3.ss3.t2"
       },
       "over_time": "one value per observation interval of IEC TR 61547-1, per level",
-      "over_runs": "mean per bulb type and level, 95 % CI",
+      "over_runs": "mean per bulb type at each sampled level, 95 % CI; curve over the level from the meta-model",
       "unit": "1",
       "direction": "none",
       "quality_attribute": "ld:QA4"
     }
   ],
-  "design": {
-    "method_family": "full factorial over F1 x F2 (discrete factors), blocked by F3",
-    "baseline": "100 % level; undimmed baselines of TS1",
-    "result_quality": {
-      "confidence": 0.95,
-      "repetitions": 3
-    },
-    "note": "5 bulb samples per type (F3)"
+  "result_quality": {
+    "confidence": 0.95,
+    "precision": {},
+    "validity": []
   },
   "test_case_change_requests": [
     {
       "id": "CR1",
-      "change": "add a controllable VA 'Dimming level' {100, 75, 50, 25 %, minimum} for PoI2, acting on ss2",
+      "change": "add a controllable VA 'Dimming level' (lowest reachable to undimmed) for PoI2, acting on ss2",
       "reason": "TCR2 judges flicker per dimming level, but no VA carries the level"
     }
   ],

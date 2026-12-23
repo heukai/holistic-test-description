@@ -1,0 +1,44 @@
+{
+  "doe_type": "sobol",
+  "samples": 8,
+  "seed": 42,
+  "add_extreme_points": true,
+  "skip_simulation": false,
+  "plots": true,
+  "show_plots": false,
+  "dpi": 300,
+  "format": "png",
+  "folder_figures": "output/figures",
+  "basic_conf": {
+    "ID": "00",
+    "scenario_name": "LightDimmer_TS3_incandescent",
+    "folder_temp_files": "output/LightDimmer_TS3_incandescent",
+    "summary_filename": "runs_summary"
+  },
+  "entities_parameters": {
+    "ss1_supply": {
+      "voltage_v": 230.0,
+      "frequency_hz": 50.0
+    },
+    "ss2_dimmer": {
+      "level_perc": 100.0
+    },
+    "ss3_bulb": {
+      "type_code": 1,
+      "rated_power_w": 60.0
+    }
+  },
+  "variations_dict": {
+    "ss2_dimmer": {
+      "level_perc": [
+        0.0,
+        100.0
+      ]
+    }
+  },
+  "target_metrics": [
+    "brightness_lm",
+    "relative_dimming_range_perc",
+    "pst_lm"
+  ]
+}

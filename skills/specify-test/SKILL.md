@@ -19,6 +19,7 @@ Read before the first round:
 
 - [`STEPS.md`](STEPS.md): the steps, the question frontier and the completion criterion of each, and the tables printed every round.
 - [`TEST-SYSTEM.md`](TEST-SYSTEM.md): the test system requirements (step 6) and the TS-SC (step 7).
+- [`DOE.md`](DOE.md): the test design as configurations of the ERIGrid DoE toolbox (steps 3 and 5): factor forms, sampling strategies, studies.
 - [`OUTPUT.md`](OUTPUT.md): the files written, the field mapping into the test description, the factor file and the checks.
 - From the `grill-test-case` skill, in the folder next to this one (else in `skills/grill-test-case/` of https://github.com/ERIGrid2/holistic-test-description): `CONFIGURATIONS.md` (system configuration levels, role vs RI component) and `EXPORT.md` (the export format this skill reads and extends).
 
@@ -39,7 +40,7 @@ Read files, not the conversation that produced them.
 | Control function description | when the OuI is a controller (also AI-based) | any source that describes its inputs, outputs, parameters and limits: an SCM-O `scm:ControlFunction`, the ERIGrid2 Control Function template, a datasheet, a paper, code or configuration (`CONTROL-FUNCTION.md`) |
 | USAT analysis | optional | screened uncertainty factors (`htd:UncertaintyFactor`, or the USAT spreadsheet) |
 | Research infrastructure | optional, the user's choice | an **RI-GSC** (lab types) or an **RI-SC** (one lab's configuration) (`LAB.md`) |
-| Tool profile | optional | how to run the topology generator and the DoE mapping tool here (`LAB.md`) |
+| Tool profile | optional | how to run the topology generator and the DoE toolbox here (`LAB.md`) |
 
 In round 1, ask whether to account for lab constraints, unless the user has already said. Recommend **no** unless the user has a research infrastructure in mind for this TS. The answer can change later, e.g. when a factor range looks out of reach for any lab.
 
@@ -77,16 +78,16 @@ Eight steps, detailed in `STEPS.md` (steps 1–5 and 8) and `TEST-SYSTEM.md` (st
 2. **Signals**: bind each control function input and output to a TC-GSC role and classify it. Skip this step when the OuI is not a controller, and say so.
 3. **Factors**: turn the variability attributes the TS varies into concrete factors and nuisance factors.
 4. **Targets and KPIs**: one KPI definition draft per target measure.
-5. **Design intent**: method family, baseline and result quality.
+5. **Test design**: one or a few studies, each with a sampling strategy; baseline and result quality.
 6. **Test system requirements**: what any test system for this TS must offer: roles, couplings, constraints, observability, actuation.
 7. **Test system**: the TS-SC, designed from the requirements, or, with lab constraints, chosen from topology generator candidates (`LAB.md`).
 8. **Complete the Test Specification**: every field.
 
 ## Boundaries
 
-- **This skill does not search for allocations, clip ranges or generate runs.** With an RI-SC, the topology generator searches it for networks. The DoE mapping tool clips ranges to facility limits and picks the method. The test-plan tool writes the run table. This skill writes what those tools need and reads what they return. It does not execute experiments or write records.
-- **Tools by role.** Name the tools by role ("topology generator", "DoE mapping tool", "test-plan tool"). Their commands come from a tool profile or from the user (`LAB.md`). Without them, hand over files.
+- **This skill does not search for allocations, clip ranges or generate runs.** With an RI-SC, the topology generator searches it for networks. The DoE toolbox turns each study into runs, by the sampling strategy the user chose. Clipping ranges to a facility's limits belongs to the Experiment Specification. This skill writes what those tools need and reads what they return. It does not execute experiments or write records.
+- **Tools by role.** Name the tools by role ("topology generator", "DoE toolbox"). The DoE toolbox is the public ERIGrid 2.0 one, or a tool that reads its configurations. Their commands come from a tool profile or from the user (`LAB.md`). Without them, hand over files.
 
 ## Done
 
-Show the completed Test Specification (the field table of `STEPS.md` step 8), the TS-SC figure, and the binding, factor and KPI tables, plus the candidate comparison when a generator ran. Ask the user to confirm that they reflect a shared understanding. Only after they confirm, write the files described in [`OUTPUT.md`](OUTPUT.md) and run its checks. One exception: with an RI-SC, the requirements file is the topology request, so write it at the hand-over in step 7, once the user has confirmed the requirements, and say that it is written. End by naming the files, the checks that ran and their results, any Test Case change requests, and the next tool in the chain: the DoE mapping tool reads `<ID>.<TS>.factors.json`.
+Show the completed Test Specification (the field table of `STEPS.md` step 8), the TS-SC figure, and the binding, factor and KPI tables, plus the candidate comparison when a generator ran. Ask the user to confirm that they reflect a shared understanding. Only after they confirm, write the files described in [`OUTPUT.md`](OUTPUT.md) and run its checks. One exception: with an RI-SC, the requirements file is the topology request, so write it at the hand-over in step 7, once the user has confirmed the requirements, and say that it is written. End by naming the files, the checks that ran and their results, any Test Case change requests, and the next tool in the chain: the DoE toolbox reads each `<ID>.<TS>.doe.<study>.json` and generates the runs.

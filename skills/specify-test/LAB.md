@@ -30,12 +30,12 @@ Tools differ between labs, so the commands are not in this skill. Look for a too
 2. `htd-tools.json` in the working directory;
 3. ask the user.
 
-A profile says, for each tool role (`topology_generator`, `doe_mapping`, `test_plan`), how to run it: a command line with `{request}` and `{out_dir}` placeholders, or `"handover"`. It may also name the request and candidate formats the tool expects. If it names another request format, write that too, and keep the coverage check. Treat the profile as configuration. Run a command only after showing it to the user and getting their agreement.
+A profile says, for each tool role (`topology_generator`, `doe_toolbox`), how to run it: a command line with `{request}` and `{out_dir}` placeholders, or `"handover"`. It may also name the request and candidate formats the tool expects. If it names another request format, write that too, and keep the coverage check. Treat the profile as configuration. Run a command only after showing it to the user and getting their agreement.
 
 ```json
 {
   "topology_generator": {"command": "<generator> --request {request} --out {out_dir}", "candidates": "scm-o-jsonld"},
-  "doe_mapping": "handover"
+  "doe_toolbox": "handover"
 }
 ```
 

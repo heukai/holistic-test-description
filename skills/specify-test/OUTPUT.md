@@ -9,7 +9,8 @@ Worked example: [`examples/`](examples/), LightDimmer TS3 completed without lab 
 | `<ID>.test-description.json` | the TS completed; an ES seed when an RI-SC was used (`LAB.md`) | HTD-O test-description schema **0.2** |
 | `<ID>.configurations.jsonld` | plus the TS-SC and, from a generator's E-SC candidate, the E-SC | SCM-O JSON-LD, context as in `grill-test-case`'s `EXPORT.md` |
 | `<ID>.<TS>.test-system-requirements.json` | the requirements (step 6); with lab constraints also the requirement profile or topology request | `specify-test/test-system-requirements` 0.1-draft (`TEST-SYSTEM.md`) |
-| `<ID>.<TS>.factors.json` | factors, KPI definitions, design intent: the input of the DoE mapping tool | `specify-test/factors` 0.2-draft (below) |
+| `<ID>.<TS>.doe.<study>.json` | one per study: the test design as a configuration of the ERIGrid DoE toolbox | the toolbox's configuration format (`DOE.md`) |
+| `<ID>.<TS>.factors.json` | what the toolbox has no place for: links to the Test Specification, signals, recorded nuisances, KPI definitions, result quality | `specify-test/factors` 0.3-draft (below) |
 | `<ID>.<TS>.test-specification.md` | the summary for people | Markdown (below) |
 
 `<TS>` is the TS's local label (`TS2`).
@@ -24,7 +25,7 @@ HTD-O 0.2 has no structured slots for factors, KPI definitions or signal binding
   - `test_system`: one line naming the TS-SC (and the candidate's signature, when a generator proposed it); `test_system_ref` → the TS-SC container.
   - `input_parameters`: one entry per test signal and test factor, `"F1: heat demand at ss4, 10–50 kW, 5 levels"`; `input_parameters_ref` → the TS-SC terminals or components they act on.
   - `output_parameters`: one entry per observed signal and KPI variable; `output_parameters_ref` → their measurement points in the TS-SC.
-  - `test_design`: three paragraphs, *Factors* (the factor table as lines), *KPIs* (one line per KPI with expression, aggregations, unit, direction), *Design intent* (method family, baseline, result quality). End with `Structured form: <ID>.<TS>.factors.json`.
+  - `test_design`: three paragraphs, *Factors* (the factor table as lines), *KPIs* (one line per KPI with expression, aggregations, unit, direction), *Studies* (question, sampling strategy, samples, baseline, result quality). End with `Structured form:` and the names of the DoE configurations and of `<ID>.<TS>.factors.json`.
   - `uncertainty_sources`: nuisance factors and control function limitations as text; `uncertainty_sources_ref` → their VA or `htd:UncertaintyFactor` ids.
   - `initial_state`, `state_evolution`, `other_parameters`, `temporal_resolution`, `stopping_criteria`, `rationale` as in step 8.
   - A field deferred: leave it out and list it, with its reason, in the TS's `description`. A field not applicable: `"not applicable: <reason>"`.
@@ -42,69 +43,65 @@ Add, do not rewrite. Follow `grill-test-case`'s `EXPORT.md` for the node pattern
 
 ## `factors.json`
 
-The input the DoE mapping tool needs: variability, KPIs and purpose, grounded in the TS-SC. It is provisional until HTD-O and SCM-O settle how factors and KPI definitions are written (open decisions D1 and `definition_ref` of the spec). If the tool profile names the DoE mapping tool's own input format, write that too, and list any gaps between the two in `open`.
+The companion of the DoE configurations. A range, a distribution, a level, a sampling strategy or a baseline value is **only** in the configuration (`DOE.md`), never here; `doe` names the parameter it belongs to. The format is this skill's own, and provisional until HTD-O and SCM-O settle how factors and KPI definitions are written (open decisions D1 and `definition_ref` of the spec).
 
 ```json
 {
   "format": "specify-test/factors",
-  "format_version": "0.2-draft",
+  "format_version": "0.3-draft",
   "test_description": "DHSub.test-description.json",
   "test_specification": "dh:TS2",
   "test_system_ref": "dh:TS2-SC-graph",
-  "purpose": {"pois": ["dh:PoI1"], "kinds": ["verification"], "criteria": ["dh:TCR1"]},
+  "purpose": {"pois": ["dh:PoI1"], "kinds": ["characterization"], "criteria": ["dh:TCR1"]},
+  "studies": [
+    {"config": "DHSub.TS2.doe.demand.json", "question": "how the supply temperature depends on demand and ambient temperature",
+     "criteria": ["dh:TCR1"], "baseline": "nominal demand, 30 kW", "repetitions": 3}
+  ],
   "signals": [
     {"name": "S:valve_pos_set", "direction": "out", "unit": "%", "range": [0, 100], "update_rate": "10 s",
-     "bound_to": "dh:TS2.ss2.t2", "classes": ["test signal", "observed"], "source": "control function form, section 7", "provenance": "stated_in_source"},
-    {"name": "S:Kp", "direction": "in", "unit": "1", "value": 1.2, "update_rate": "static",
+     "bound_to": "dh:TS2.ss2.t2", "classes": ["observed"], "source": "control function form, section 7", "provenance": "stated_in_source"},
+    {"name": "S:Kp", "direction": "in", "unit": "1", "follows": "F3", "update_rate": "static",
      "bound_to": "dh:TS2.ss1", "classes": ["fixed"], "source": "control function form, section 6", "provenance": "stated_in_source"}
   ],
   "factors": [
-    {"id": "F1", "varies_attribute": "dh:VA2", "variable": {"quantity": "heat demand step", "unit": "kW", "where": ["dh:TS2.ss4a.t1", "dh:TS2.ss4b.t1"]},
-     "role": "test", "controllability": "controllable", "levels": [{"from": 30, "to": 50}, {"from": 30, "to": 10}], "provenance": "assumed"},
-    {"id": "F2", "varies_attribute": "dh:VA4", "variable": {"quantity": "storage size: volume and charging power, moved together", "where": "dh:TS2.ss6"},
-     "role": "test", "controllability": "controllable",
-     "levels": [{"set": {"volume_m3": 1, "power_kW": 10}}, {"set": {"volume_m3": 2, "power_kW": 20}}], "nominal": 0, "provenance": "assumed"},
-    {"id": "F3", "varies_attribute": "dh:VA3", "variable": {"quantity": "ambient temperature", "unit": "degC", "where": "dh:TS2.ss5"},
-     "role": "nuisance", "controllability": "uncontrollable", "range": [-10, 25], "handling": ["block", "record"], "provenance": "stated_in_source"},
-    {"id": "F4", "varies_attribute": null, "signal": "S:Kp", "variable": {"quantity": "controller gain", "unit": "1", "where": "dh:TS2.ss1"},
-     "role": "fixed", "controllability": "controllable", "value": 1.2, "provenance": "stated_in_source"}
+    {"id": "F1", "doe": "ss4_consumer.demand_kw", "varies_attribute": "dh:VA2", "quantity": "heat demand", "unit": "kW", "where": "dh:TS2.ss4.t1",
+     "role": "test", "controllability": "controllable", "provenance": "stated_in_source"},
+    {"id": "F2", "doe": "ss5_ambient.temperature_degc", "varies_attribute": "dh:VA3", "quantity": "ambient temperature", "unit": "degC", "where": "dh:TS2.ss5",
+     "role": "test", "controllability": "controllable", "provenance": "assumed"},
+    {"id": "F3", "doe": "ss1_controller.Kp", "varies_attribute": null, "signal": "S:Kp", "quantity": "controller gain", "unit": "1", "where": "dh:TS2.ss1",
+     "role": "fixed", "controllability": "controllable", "provenance": "stated_in_source"},
+    {"id": "F4", "doe": null, "varies_attribute": "dh:VA4", "quantity": "supply voltage", "unit": "V", "where": "dh:TS2.ss7.t1",
+     "role": "nuisance", "controllability": "uncontrollable", "handling": "record", "expected": "normal(230, 5) V", "provenance": "stated_in_source"}
   ],
   "kpis": [
-    {"id": "KPI1", "target_metric": "dh:TM1", "expression": "abs(T_supply_meas - T_supply_set) <= 2 K",
+    {"id": "KPI1", "doe": "supply_temperature_deviation_k", "target_metric": "dh:TM1", "expression": "T_supply_meas - T_supply_set",
      "variables": {"T_supply_meas": "dh:TS2.ss3.t1", "T_supply_set": "S:T_supply_set"},
-     "over_time": "mean over 10 min, starting 30 min after the step", "over_runs": "all runs pass", "unit": "1",
-     "direction": "pass_fail", "inconclusive_zone": [1.8, 2.2], "quality_attribute": ["dh:QA1"]}
+     "over_time": "RMS over the run, without the first hour", "over_runs": "mean of the repetitions, 95 % CI", "unit": "K",
+     "direction": "lower_is_better", "quality_attribute": ["dh:QA1"]}
   ],
-  "design": {"method_family": "boundary and corner cases", "baseline": "nominal demand, 30 kW",
-             "held_during_step": {"F1": {"F2": "nominal"}},
-             "result_quality": {"confidence": null, "repetitions": {"min": 3}},
-             "validity": [{"name": "energy balance error", "limit": "1 %", "then": "do not use the run"}]},
+  "result_quality": {"confidence": 0.95, "precision": {"KPI1": "0.2 K"},
+                     "validity": [{"name": "energy balance error", "limit": "1 %", "then": "do not use the run"}]},
   "open": []
 }
 ```
 
-The keys above, plus `test_case_change_requests` when there are any, are the whole format, at every depth, with the optional keys named below. Text that has no key goes in a `note` on the factor, signal, KPI or `design` it belongs to. `open` lists the open questions that could change something in this file. Uncertainty sources go in the test description (`uncertainty_sources`), not here; a nuisance factor already carries its handling.
+The keys above, plus `test_case_change_requests` when there are any, are the whole format, at every depth, with the optional keys named below. Text that has no key goes in a `note` on the item it belongs to. `open` lists the open questions that could change a study, a factor or a KPI, and designs that the toolbox cannot express. Other uncertainty sources go in the test description (`uncertainty_sources`).
+
+**Studies**: `config` is the configuration's file name, or `null` when the study has no numeric factor (then `note` describes it). `paired_with` names the other configuration of a pair. `repetitions` is a number or `{"min", "max"}`; `blocks` (text) says what is grouped or kept together, `initial_state` what differs between studies.
 
 **Factors**
-- A factor has exactly one of `levels`, `range`, `distribution` or `value`.
-- A **level** is a number, a name, a transition `{"from": …, "to": …}`, or a set of coupled values `{"set": {"<parameter>_<unit>": …}}`. Never write a transition or a set as text: a tool reads this file.
-- `nominal` is the index (from 0) of the nominal level; leave it out when there is none.
-- `range` is for bounds only; as soon as a profile or a shape is known, use `distribution` and give the bounds in it.
-- `distribution` is text: a distribution (`"normal(30, 5) kW"`), a profile with its random part and how often it is drawn, or `"as it occurs"` when its size is not known.
-- A `nuisance` has a `handling`: `record`, `block`, `randomise`, or a list of them.
+- `doe` is `<entity>.<parameter>` in the configurations; `null` for a nuisance that is only recorded and for alternatives that are separate studies (then `studies` maps each configuration to its alternative).
+- `sets` explains a factor that sets several parameters: `{"rating_kw": "100 * scale", "volume_m3": "100 * scale"}`; `codes` explains numbers that stand for names: `{"1": "local", "2": "remote", "3": "end user"}`.
+- A `nuisance` has a `handling`: `record`, `block`, `randomise`, or a list of them. When it is only recorded, `expected` gives its range or distribution as text, or `"as it occurs"`.
 - `varies_attribute` is `null` for a held parameter that is no VA (no change request), and for a factor varied without a VA (a gap in the Test Case), which also has `test_case_change_request` → an entry of `test_case_change_requests` (`id`, `change`, `reason`).
-- `provenance` is `stated_in_source`, `assumed` or `usat` (with `uncertainty_factor`, its id). When parts differ in provenance (levels, or the shape and the drawing interval of a distribution), write `assumed` and add `provenance_note` (`"nominal stated, others assumed"`).
-- `signal` names the signal or signals (a list) that carry the factor, for a test factor as well as a held parameter. Both then have the same provenance.
+- `provenance` is `stated_in_source`, `assumed` or `usat` (with `uncertainty_factor`, its id). When parts differ, write `assumed` and add `provenance_note` (`"nominal stated, range assumed"`).
+- `signal` names the signal or signals (a list) that carry the factor.
 
 **Signals** have a `direction` (`in`, `out`, `internal`), `classes` (`test signal`, `observed`, `fixed`, `internal`), a `source` and a `provenance` (`CONTROL-FUNCTION.md`). A fixed signal has a `value`, or `follows` with the id of the factor that sets it; the others have a `range`, either `[min, max]` or `{"names": […]}`. An unbound signal has a `reason`.
 
-**KPIs** have a `name` when two serve the same target metric, and a `direction` as in `STEPS.md` step 4 (`higher_is_better`, `lower_is_better`, `target`, `none`, `pass_fail`). `inconclusive_zone` (in the unit of the limit in the expression; for a two-sided limit, the absolute deviation) and `not_applicable` (text: when the KPI is undefined in a run, and how that run counts) only where step 4 set them.
+**KPIs**: `doe` is the name in `target_metrics`, `null` for a text-only one. `direction` as in `STEPS.md` step 4 (`higher_is_better`, `lower_is_better`, `target`, `none`, `pass_fail`). `inconclusive_zone` (in the unit of the limit; for a two-sided limit, the absolute deviation) and `not_applicable` (when the KPI is undefined in a run, and how that run counts) only where step 4 set them.
 
-**Design**
-- `held_during_step`: for each factor whose levels are transitions or events (a loss), the values of the other factors, in their unit or `"nominal"`. When they differ per level, key them by the level's index first. Leave it out when no factor steps.
-- `layout`: only a run layout the user gave, as text, to be checked by the DoE tools.
-- `result_quality`: `confidence` a fraction (`0.95`), or `null` when none is claimed; `repetitions` a number or `{"min", "max"}`; `precision`, per KPI, the largest half-width of the confidence interval, as text with its unit. Pass limits are not here: they are in the KPI's expression.
-- `validity`: the rules that make a run or a window unusable, each with `name`, `limit` (text, or `null` when it is only reported) and `then`.
+**Result quality**: `confidence` is a fraction, or `null` when none is claimed; `precision`, per KPI, the largest half-width of the confidence interval, as text with its unit; `validity` the rules that make a run or window unusable, each with `name`, `limit` (text, or `null` when it is only reported) and `then`.
 
 **Links**: `where`, `bound_to`, KPI variables and `quality_attribute` take one value or a list. Every `where` and every KPI variable resolves to a TS-SC object or a signal in `signals`, or to a result of another Test Specification, written `<TS id>: <quantity>` (a baseline from a prerequisite TS).
 
@@ -112,7 +109,7 @@ The keys above, plus `test_case_change_requests` when there are any, are the who
 
 `<ID>.<TS>.test-specification.md`, in the style of `grill-test-case`'s output:
 1. the Test Specification field table (`STEPS.md` step 8), with the TS-SC figure under *Specific Test System*;
-2. the signal binding, factor and KPI tables;
+2. the signal binding, factor, KPI and study tables;
 3. the candidate comparison, with the chosen candidate and every rejection reason (when a generator ran);
 4. **Open questions**, **Test Case change requests**, **Notes for other Test Specifications** (a condition another TS must share, e.g. the same held supply as its baseline; never a change to that TS), and **Experiment-level notes** (lab, equipment, measurement precision, data storage) for the Experiment Specification.
 
@@ -126,6 +123,7 @@ Install HTD-O's tooling with `pip install "htd-o[schema] @ git+https://github.co
 4. Skill-level checks, always:
    - both export files parse (the configurations as JSON-LD), and every `_ref` and id link resolves;
    - every factor's `where` and every KPI variable is grounded in a TS-SC object;
+   - every DoE configuration passes the check of `DOE.md`; every parameter in a `variations_dict` and every `target_metrics` name has its entry in `factors.json`, and every test factor is varied in a study;
    - every control function signal is bound or has a reason;
    - every test system requirement is met by the TS-SC, and every role, signal, test factor and target measure is in some item's `covers`;
    - nothing outside the completed TS, its ES seed and the added configurations changed (compare with the `.bak` copies).

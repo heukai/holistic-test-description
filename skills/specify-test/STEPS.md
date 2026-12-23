@@ -53,13 +53,13 @@ Binding table, printed every round from step 2 on:
 The Test Case's VAs are the factor space. Turn each VA this TS varies (`varies_attribute`) into one or more concrete **factors** of the TS:
 
 - **Variable**, grounded in an object of the test system: a role's attribute, a terminal quantity, or a control function signal of class test signal or fixed. Before the TS-SC exists (steps 3–5 run before step 7), ground it in the TC-GSC role and terminal; step 8 re-grounds it in the TS-SC.
-- **Range, levels or distribution**: the VA's `variability_range` made concrete for this TS. Keep the unit.
+- **Range, levels or distribution**: the VA's `variability_range` made concrete for this TS, in one of the forms of `DOE.md`. Keep the unit. A range is the default: the sampling strategy of step 5 chooses the points in it. Use levels only when the values themselves matter.
 - **Controllability**, copied from the VA.
 - **Role in the test**: **test factor** (varied on purpose), **nuisance** (uncontrollable, or controllable but not of interest), or **fixed** (held, with its value). An uncontrollable VA is fixed only by selection (one bulb sample chosen for the whole TS); then it is also an uncertainty source, because the result holds for that instance only.
 - A VA the user decides not to vary or handle in this TS is not a factor: list it under Source of uncertainty (step 8), with how it is recorded.
 - **One VA, several parameters**: when only some of them are varied, each parameter gets its own factor, test or fixed, all pointing to that VA. List the held ones under Source of uncertainty: the TS says nothing about their effect. A factor whose role changes keeps its label.
-- **Coupled parameters** that move together (rating and volume, three thresholds) are one factor whose levels are sets of values.
-- **Steps**: when the disturbance is the change itself, the levels are transitions (100 → 88.5 %), and each needs the values at which the other factors are **held during the step**.
+- **Coupled parameters** that move together (rating and volume, three thresholds) are one factor: a size or scale parameter that sets them all, with the mapping stated.
+- **Steps**: when the disturbance is the change itself, the factor is the **final value** of a step from a stated initial value, and the other factors are held at their baseline or belong to another study.
 - **Nominal level**: name it for every test factor that is varied around a nominal case.
 - **Time profiles**: a distribution alone has no day, night or season. When the test system stores energy or follows a schedule, give the profile, what the distribution multiplies, and how often a new value is drawn.
 - **Handling** of a nuisance: **record** (measure it and analyse with it), **block** (group runs by it, e.g. identical inputs in both runs of a pair), **randomise** (spread it over runs). Block and record can apply together.
@@ -67,7 +67,7 @@ The Test Case's VAs are the factor space. Turn each VA this TS varies (`varies_a
 
 Uncontrollable VAs become nuisance factors. A screened USAT factor that refines no VA of this TS is a candidate factor: ask whether it enters as a nuisance, and record a Test Case change request when it should be a VA.
 
-Ranges are what the TS needs, not what a lab can do. Clipping to facility limits is the DoE mapping tool's job. With lab constraints, step 7 only checks that a candidate can reach them.
+Ranges are what the TS needs, not what a lab can do. Clipping to facility limits belongs to the Experiment Specification. With lab constraints, step 7 only checks that a candidate can reach them.
 
 Factor table, printed every round from step 3 on:
 
@@ -106,26 +106,32 @@ A figure that only says whether a run is usable (the share of steps without a so
 
 *Done:* every target measure has a KPI definition or is marked text-only with a reason; every KPI variable is grounded.
 
-## 5. Design intent
+## 5. Test design
 
-State the intent; do not design the runs. The Test Design names the factors, their levels and the method family. The run list (which combinations, in which order, how many runs) comes from the DoE tools. If the user wants a run layout now, record it as theirs, in their words, and mark it to be checked by the DoE tools; do not propose one.
+Write the design as one or a few **studies** in the terms of the DoE toolbox (`DOE.md`). The factors have ranges, distributions or levels; the sampling strategy defines the combinations. Settle for each study:
 
-- **Method family**, by the kind of PoI the TS serves:
+- **Question**: the criteria and target measures it serves.
+- **Sampling strategy** (`doe_type`) and `samples`, recommended from the purpose and the factors, with the number of runs it gives.
+- **Baseline**: the nominal case, and what results are compared against:
 
-  | PoI kind | Method family | Typical baseline |
-  |---|---|---|
-  | characterization of a behaviour or a dependency | space-filling (Latin hypercube, Sobol) or variance-based (sensitivity analysis) | nominal operating point |
-  | characterization of the effect of something (a controller, a component) | paired comparison: the same inputs with and without it | the same system without it; say what takes its place (setpoint held at …, tap locked) |
-  | verification | boundary and corner cases of the specification, plus nominal | the specification's limits |
-  | validation | scenario-based: use-case scenarios, including adverse ones | the current practice or a reference controller |
+  | PoI kind | Typical baseline |
+  |---|---|
+  | characterization of a behaviour or a dependency | nominal operating point |
+  | characterization of the effect of something (a controller, a component) | the same system without it, as a paired study; say what takes its place (setpoint held at …, tap locked) |
+  | verification | the specification's limits |
+  | validation | the current practice or a reference controller |
 
-  A TS serving several kinds takes the strictest need of each: the corners of a verification, plus the scenarios of a validation.
-- **Baseline**: what results are compared against (nominal point, reference controller, the OuI before a change, an earlier TS).
-- **Result quality**, from the QAs: confidence level, repetitions per point, minimum number of scenarios or users (validation end criterion), and the accuracy a metric needs.
+- **Result quality**, from the QAs: confidence level, repetitions per run, minimum number of scenarios or users (validation end criterion), and the accuracy a metric needs.
 
-Range clipping, the concrete method and the run table are the DoE tools' job.
+Study table, printed every round from step 5 on:
 
-*Done:* method family, baseline and result-quality requirement are stated.
+| Study | Question | Varied (form) | `doe_type`, samples | Runs × repetitions | Baseline | Paired with |
+|---|---|---|---|---|---|---|
+| `demand` | TCR1: supply temperature over demand and ambient | F1 [10, 50] kW, F2 [−10, 25] °C | `sobol`, 8, with extreme points | 12 × 3 | nominal demand, 30 kW | — |
+
+When the user asks for particular combinations, find the strategy or the split into studies that gives them. What the toolbox cannot express is an open point, not a run list.
+
+*Done:* every test factor is varied in at least one study, every study has a strategy that accepts its factor forms, and the baseline and result quality are stated.
 
 ## 8. Complete the Test Specification
 
@@ -139,7 +145,7 @@ Fill every template field, after step 7. Field table, printed in this step and i
 | Specific Test System | `test_system`, `test_system_ref` | the TS-SC: figure and container (step 7) |
 | Target measures | `target_measures` | unchanged; KPI definitions in `test_design` |
 | Input and output parameters | `input_parameters(_ref)`, `output_parameters(_ref)` | inputs: test signals and test factors with their bindings; outputs: observed signals and KPI variables with their measurement points |
-| Test Design | `test_design`, `varies_attribute` | factors (step 3), KPI definitions (step 4), design intent (step 5), as text |
+| Test Design | `test_design`, `varies_attribute` | factors (step 3), KPI definitions (step 4), studies (step 5), as text |
 | Initial system state | `initial_state` | operating point at the start of a run, from the baseline and the fixed factors |
 | Evolution of system state and test signals | `state_evolution` | how test signals and factors change during a run (profile, steps), from steps 2–3 |
 | Other parameters | `other_parameters` | fixed signals and fixed factors, with values; the model version for an AI controller |

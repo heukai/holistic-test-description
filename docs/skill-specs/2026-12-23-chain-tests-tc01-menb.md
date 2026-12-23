@@ -67,3 +67,10 @@ Reported independently by both agents unless marked.
 The new rules were applied to copies of the TC01, MENB and TS1 exports. TC01 and MENB then give only the expected H12 warnings; TS1, with its E-SC and the RI-SC file, gives none. (The staged lab configuration also had terminals joined twice, C11; that was corrected in the test data.)
 
 **Export test.** A fresh agent wrote the TC01 export from the readable Test Case and the updated instructions alone. It passes HTD-O and SCM-O validation with only the expected H12 warnings, and applied the new rules for domains, the planned experiment, the author, test beds and with / without comparisons. The ambiguities it reported were then fixed in `EXPORT.md`. The changes to the interview itself (mixed drafts, round 1) have not been re-tested in an interview.
+
+## Test design as DoE toolbox configurations
+
+The owner then decided that the design is written in the terms of the ERIGrid 2.0 DoE toolbox, so the `factors.json` 0.2-draft described above is superseded (`DOE.md`, `factors.json` 0.3-draft).
+
+Every sampling strategy was run in the toolbox (`e18b38e`) with nine combinations of factor forms. `DOE.md` states the forms that work, and two traps: `extreme_points` fails on whole-number bounds, and fractional levels are silently cut to whole numbers. The LightDimmer example and first drafts of both cases ran through `toolbox_start.py` with the expected number of runs. The drafts showed a good fit: `OAT` is TC01's "one disturbance at a time", and `OAT` over facility size and dead band gives MENB's eight cases per season.
+
