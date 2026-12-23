@@ -54,3 +54,30 @@ Run against `ae6c242`, from a fresh copy of the same export. TS4 is a validation
 | A Likert rating was marked text-only but still given an aggregation and a direction | `STEPS.md` step 4: a rating on a scale gets a KPI definition with an ordinal aggregation; text-only only when no expression is possible |
 | Fixed parameters that are no VA (bulb, supply) had `varies_attribute` `null`, and the rule asked for a change request only for varied factors | `OUTPUT.md`: a fixed factor that is no VA has `null` and no change request |
 | Signal names were taken from the skill's worked example, not from this Test Case | the worked example shows the form only; no names, values or ranges are taken from it |
+
+## Interview 3 (LightDimmer TS1, with lab constraints)
+
+Run against `e5396cc`. It is the first run through the optional lab branch (`LAB.md`). There is no public lab configuration or topology generator, so both were staged outside the repository: a generic RI-SC (lighting test bench: a building grid outlet, a regulated AC source, a switchboard, an integrating sphere in a darkroom, a goniophotometer in the hall, a power analyser), and three E-SC candidates returned by hand as the generator's output. One candidate (K3) was built to fail the flicker measurement. The user's answers followed the recommendations. It took five rounds plus a confirmation, with a hand-over in between.
+
+**Result:** passes `htdo-validate` with no findings. Only the TS1 node changed, an ES seed was added, and the `lab:` prefix was added. The TS-SC and the E-SC were added to the configurations, with the user-supplied bulb sample realising ss3.
+
+**The skill worked as intended:**
+- Step 2 was skipped with its reason: the test object, a bulb, is passive.
+- The requirements stayed lab-independent: the lab's limits were noted for step 7 but did not narrow factor ranges.
+- With no tool profile, the agent handed over the request and waited; it invented no candidates.
+- The filter rejected K1 (an unregulated supply cannot hold 230 V ± 0.2 %) and K3 (no fast photodiode, hall light, no supply measurement), with recorded reasons. It said that G12, H10 and R01–R04 did not run.
+- The classification rule was applied: the socket, the sphere and the power analyser are RI components, and the bulb is the test object.
+- A real Test Case gap was found: the TC-GSC has no supply-to-bulb edge for the no-dimmer baseline (CR1).
+
+**Gaps found, and the fix in the skill:**
+
+| Gap | Fix |
+|---|---|
+| Files are to be written only after the final confirmation, but the hand-over needs the requirements file in step 7 | `SKILL.md`: with an RI-SC, write the requirements file at the hand-over, once the requirements are confirmed |
+| The filter knew only pass and fail; the agent had to invent "unverified" for items the RI-SC does not state | `LAB.md`: met / failed / unverified; unverified items become open items of the ES seed, with the fallback if the lab cannot meet them |
+| A test object the user brings is not in any candidate, and the agent changed the generator's realisation without a rule | `LAB.md`: add an E-SC component for it; the holder becomes an RI component; list every change next to the signature |
+| A role used only as an observation point had no realiser, with no rule | `LAB.md`: allowed; the instrument there is an RI component |
+| The agent wrote descriptions onto four RI-SC nodes in the configurations file (partly because the staged candidates listed lab components by reference only) | `LAB.md`: never write statements about RI-SC nodes; RI component jobs go in the ES seed's `setup` text |
+| A note for another TS (run TS3 on the same held supply) had no place in the output | `OUTPUT.md`: *Notes for other Test Specifications* in the summary |
+
+The fixes of interview 3 have not been re-tested. The staged generator's candidate format (E-SC containers whose realisations point at TC-GSC roles) is this test's assumption, not an agreed interface (open decision 3).

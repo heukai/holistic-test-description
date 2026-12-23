@@ -53,6 +53,8 @@ The **topology generator** enumerates feasible networks in an RI-SC generation. 
 
 Without SCM-O tooling, check the requirements by reading the candidate, and say that G12, H10 and R01–R04 did not run.
 
+Each requirement gets one of three results per candidate: **met**, **failed** (drop the candidate, with the reason), or **unverified**: the RI-SC does not state it (an accuracy, a temperature control, an orientation). A candidate with unverified items can still be chosen. Its unverified items become open items of the ES seed, to confirm with the lab, each with what happens if the lab cannot meet it (e.g. a fixed factor goes back to step 3 as a recorded nuisance).
+
 **Rank** the remaining candidates by test relevance:
 1. the OuI's influence on the target measures: how directly its outputs move the observed quantities (short thermal or electrical distance, few buffering elements);
 2. the reachable factor ranges, as a share of each test factor's range;
@@ -81,6 +83,9 @@ If no candidate passes, show the reasons and propose a change, either to the req
 1. Group the candidate's components by the TC-GSC role they realise. Components with no role are RI components (the lab loop's pumps, sensors, the automation), each with its job.
 2. Make one TS-SC component per role instance, described by what it is in the test (ratings, set values, labelled terminals), not by the lab's names. Each one `fillsRole` → its TC-GSC role. Then write it as in `TEST-SYSTEM.md` step 7.
 3. Keep the E-SC as the setup: one `scm:Realization` per realising component (`realiser` → E-SC component, `realised` → TS-SC component, `realizationMode`). RI components are also typed `scm:InterfacingComponent`. The E-SC container is `allocatedFrom` → the RI-SC.
+4. **A test object the user brings** (bulb samples, a device under test) is not in the RI-SC, so the generator cannot place it. Add one E-SC component for it that realises its role (`scm:Physical`). The lab part that only holds or connects it (a socket, a test fixture) is then an RI component, not the realiser. Change nothing else in the generator's output, and list every change in the E-SC artefact's `description`, next to the signature.
+5. **A role with no realiser** is allowed when the TS uses it only as the place where something is observed (an observation point). The instrument there is an RI component with its job; it never realises the role.
+6. **Never write statements about RI-SC nodes** (a `description`, a type) into this file: the RI-SC belongs to the lab. Write each RI component's job in the ES seed's `setup` text, and, when the candidate holds the component as a node of its own E-SC, in that node.
 
 **The candidate is a TS-SC.** Use it, after checking `fillsRole` on every component. The ES seed then has the RI-SC and no `setup_ref` until an E-SC exists.
 

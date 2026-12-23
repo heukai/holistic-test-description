@@ -86,7 +86,7 @@ Rules: a fixed factor that is no VA (a held parameter) has `varies_attribute` `n
 1. the Test Specification field table (`STEPS.md` step 8), with the TS-SC figure under *Specific Test System*;
 2. the signal binding, factor and KPI tables;
 3. the candidate comparison, with the chosen candidate and every rejection reason (when a generator ran);
-4. **Open questions**, **Test Case change requests**, and **Experiment-level notes** (lab, equipment, measurement precision, data storage) for the Experiment Specification.
+4. **Open questions**, **Test Case change requests**, **Notes for other Test Specifications** (a condition another TS must share, e.g. the same held supply as its baseline; never a change to that TS), and **Experiment-level notes** (lab, equipment, measurement precision, data storage) for the Experiment Specification.
 
 ## Checks
 
