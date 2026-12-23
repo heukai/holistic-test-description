@@ -14,9 +14,11 @@ One configuration file is one **study**: one question, one strategy, one set of 
 
 - Write bounds with a decimal point (`[20.0, 100.0]`): `extreme_points` fails on whole-number bounds.
 - Fractional levels are cut to whole numbers without a warning. Change the unit (75, 100, 125 % instead of 0.75, 1.0, 1.25).
-- Only **numbers** can vary. An on/off setting is `[0.0, 1.0]` with `extreme_points` or `OAT`. Named alternatives (bulb types, seasons) are separate studies, or three whole-number codes.
+- Only **numbers** can vary. An on/off setting is `[0.0, 1.0]` with `extreme_points`. Named alternatives (bulb types, measurement sources, seasons) are separate studies. Never put them in a range as codes: the numbers have no order, and most strategies sample between them.
+- **Three levels of a quantity**, fractions included, also come from `OAT`: the baseline, min and max.
 - **Parameters that move together** are one factor: a `scale` or size parameter that sets them all, explained in `factors.json`.
-- **A step during the run** is an entity with `initial`, `final` and `time`; vary `final`.
+- **A step during the run** is an entity with `initial`, `final` and `time`; vary `final`. For the steps back, vary `initial` as well. A step of a TS-SC object is an entity of its own, `ssN_<name>_step`.
+- **Disturbances of one kind in two directions** can share a factor (net load: consumption positive, generation negative), if the Test Case judges them alike.
 - A **time profile** is an entity with a reference to its data and a `scale`; vary the `scale`.
 - A nuisance that is only **recorded** is not in the configuration. It is in `factors.json`.
 
@@ -46,9 +48,11 @@ Recommend a strategy with its number of runs and one alternative; the user decid
 
 ## Several studies
 
-Split a TS into studies when the factors cannot be combined, need different strategies, or answer different questions. Name each after its question (`supply-steps`, `led`).
+Split a TS into studies when the factors cannot be combined, need different strategies, start from different operating points, or answer different questions.
 
-**Paired studies** compare alternatives on the same points: identical `variations_dict`, `doe_type`, `samples` and `seed`, and only `entities_parameters` differs (controller enabled or not, bulb type). Run *n* of one then has the same factor values as run *n* of the other. Name the pair in `factors.json`. With `OAT`, one of the pair may vary additional factors (settings that only exist when the controller is enabled): put the shared factors first, and their runs still correspond. With a random strategy (`LHS`, `sobol_indices`, `fast`, `distribution_and_discrete`), equal points need the `seed`, which the public toolbox ignores: say so, and prefer `sobol`, `extreme_points` or `OAT` for pairs.
+**The criteria decide the number of studies, not the wish for few.** When a criterion or QA asks for a result under each of several conditions (per season, per bulb type, per measurement source), the study is written once per condition, with the same factors. Before leaving a combination out, name the criterion that loses by it and let the user decide. Name each after its question (`supply-steps`, `led`).
+
+**Paired studies** (two or more) compare alternatives on the same points: identical `variations_dict`, `doe_type`, `samples` and `seed`, and only `entities_parameters` differs (controller enabled or not, bulb type). Run *n* of one then has the same factor values as run *n* of the other. Name the pair in `factors.json`. The same random inputs in both runs of a pair are a `random_seed` in the baseline. With `OAT`, one of the pair may vary additional factors (settings that only exist when the controller is enabled): put the shared factors first, and their runs still correspond. With a random strategy (`LHS`, `sobol_indices`, `fast`, `distribution_and_discrete`), equal points need the `seed`, which the public toolbox ignores: say so, and prefer `sobol`, `extreme_points` or `OAT` for pairs.
 
 ## What the toolbox has no place for
 
@@ -91,8 +95,10 @@ Repetitions, run order and blocks, units, limits and verdict rules, nuisance fac
 - **`entities_parameters`** is the baseline: one entity per TS-SC object (`ssN_<name>`, or `ssNa_<name>` for an instance), with its parameters and their nominal values. Fixed factors are here too. Parameter names end in their unit.
 - **`variations_dict`** has the same entities and parameters; each varied parameter also has a baseline value inside its range.
 - **Two levels only**: entity, then parameter.
-- **`target_metrics`** has one name per KPI, ending in its unit. Text-only target measures are left out.
-- **`basic_conf`**: `end` and `step_size` in seconds, from the duration of a run and the temporal resolution. Leave them out when a run is not a time simulation.
+- **`target_metrics`** has one number per run for each name, ending in its unit. A KPI per consumer or line has a name for each (`voltage_min_ss3a_pu`), or one for the worst case if that is how it is judged. For a `pass_fail` KPI, take the quantity that is compared with the limit (`settled_voltage_deviation_perc`), because pass or fail cannot be analysed. Text-only target measures are left out.
+- **`basic_conf`**: `end` and `step_size` in seconds: the duration of a run, warm-up included, and the temporal resolution. Leave them out when runs have no fixed duration. A warm-up that is not evaluated is `evaluation_start` in seconds.
+- **Random inputs that a simulation draws itself** (an hourly profile with noise) are an entity with their parameters (`mean`, `stdvs`, `interval_s`, `random_seed`), not a factor of the study.
+- `samples`, `add_extreme_points` and `seed` only for the strategies that use them; `OAT` and `extreme_points` use none.
 - Ranges are what the TS needs. Clipping them to a facility's limits, and the real parameter names of a simulator, come with the Experiment Specification.
 
-**Check every configuration** with the toolbox where it can be installed: run `toolbox_start.py --config` in an empty folder that has an `output/` folder, and compare the number of recipes with the table above. Delete what it wrote. Otherwise check the forms and names by the rules here, and say that the toolbox did not run.
+**Check every configuration** with the toolbox where it can be installed: run `toolbox_start.py --config` in an empty folder that has an `output/` folder, and compare the number of recipes with the table above. If a baseline lies on a bound, `OAT` repeats the baseline run: move the baseline or accept it, and say so. Delete what it wrote. Otherwise check the forms and names by the rules here, and say that the toolbox did not run.

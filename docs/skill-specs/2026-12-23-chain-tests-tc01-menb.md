@@ -74,3 +74,8 @@ The owner then decided that the design is written in the terms of the ERIGrid 2.
 
 Every sampling strategy was run in the toolbox (`e18b38e`) with nine combinations of factor forms. `DOE.md` states the forms that work, and two traps: `extreme_points` fails on whole-number bounds, and fractional levels are silently cut to whole numbers. The LightDimmer example and first drafts of both cases ran through `toolbox_start.py` with the expected number of runs. The drafts showed a good fit: `OAT` is TC01's "one disturbance at a time", and `OAT` over facility size and dead band gives MENB's eight cases per season.
 
+A fresh agent then rewrote both designs from the readable summaries, `DOE.md` and `OUTPUT.md`. All five configurations ran in the toolbox.
+- **TC01:** three `OAT` studies, one per measurement source. All nine conditions that test the operation time are kept; the partial steps (94 and 106 %, half load, half generation) are not, because `OAT` has only the baseline and the two bounds.
+- **MENB:** two paired `OAT` studies. They coded the season as a factor, which lost the size and dead-band comparisons in winter and summer. `DOE.md` now says that the criteria decide the number of studies: with one pair per season (six configurations), all 24 runs of the original design are back.
+
+The ambiguities it reported were fixed. The corrected rules have not been tested again, and step 5 has not been run in an interview.

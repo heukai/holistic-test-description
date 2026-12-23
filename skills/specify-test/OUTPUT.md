@@ -87,21 +87,21 @@ The companion of the DoE configurations. A range, a distribution, a level, a sam
 
 The keys above, plus `test_case_change_requests` when there are any, are the whole format, at every depth, with the optional keys named below. Text that has no key goes in a `note` on the item it belongs to. `open` lists the open questions that could change a study, a factor or a KPI, and designs that the toolbox cannot express. Other uncertainty sources go in the test description (`uncertainty_sources`).
 
-**Studies**: `config` is the configuration's file name, or `null` when the study has no numeric factor (then `note` describes it). `paired_with` names the other configuration of a pair. `repetitions` is a number or `{"min", "max"}`; `blocks` (text) says what is grouped or kept together, `initial_state` what differs between studies.
+**Studies**: `config` is the configuration's file name, or `null` when the study has no numeric factor (then `note` describes it). `paired_with` names the other configuration, or a list of them. `repetitions` is a number or `{"min", "max"}` (without `max` when it is open); `blocks` (text) says what is grouped or kept together, `initial_state` what differs between studies.
 
 **Factors**
-- `doe` is `<entity>.<parameter>` in the configurations; `null` for a nuisance that is only recorded and for alternatives that are separate studies (then `studies` maps each configuration to its alternative).
+- `doe` is `<entity>.<parameter>` in the configurations, or a list (a step's `initial` and `final`; a random input's parameters); `null` for a nuisance that is only recorded. For alternatives that are separate studies, `studies` maps each configuration to its alternative, and `doe` names the parameter that differs, if there is one.
 - `sets` explains a factor that sets several parameters: `{"rating_kw": "100 * scale", "volume_m3": "100 * scale"}`; `codes` explains numbers that stand for names: `{"1": "local", "2": "remote", "3": "end user"}`.
 - A `nuisance` has a `handling`: `record`, `block`, `randomise`, or a list of them. When it is only recorded, `expected` gives its range or distribution as text, or `"as it occurs"`.
-- `varies_attribute` is `null` for a held parameter that is no VA (no change request), and for a factor varied without a VA (a gap in the Test Case), which also has `test_case_change_request` → an entry of `test_case_change_requests` (`id`, `change`, `reason`).
+- `varies_attribute` is one VA or a list. It is `null` for a held parameter that is no VA (no change request), and for a factor varied without a VA (a gap in the Test Case), which also has `test_case_change_request` → an entry of `test_case_change_requests` (`id`, `change`, `reason`).
 - `provenance` is `stated_in_source`, `assumed` or `usat` (with `uncertainty_factor`, its id). When parts differ, write `assumed` and add `provenance_note` (`"nominal stated, range assumed"`).
 - `signal` names the signal or signals (a list) that carry the factor.
 
-**Signals** have a `direction` (`in`, `out`, `internal`), `classes` (`test signal`, `observed`, `fixed`, `internal`), a `source` and a `provenance` (`CONTROL-FUNCTION.md`). A fixed signal has a `value`, or `follows` with the id of the factor that sets it; the others have a `range`, either `[min, max]` or `{"names": […]}`. An unbound signal has a `reason`.
+**Signals** have a `direction` (`in`, `out`, `internal`), `classes` (`test signal`, `observed`, `fixed`, `internal`), a `source` and a `provenance` (`CONTROL-FUNCTION.md`). A fixed signal has `follows` with the id of its factor, or a `value` when it is in no configuration; the others have a `range`, either `[min, max]` or `{"names": […]}`. An unbound signal has a `reason`.
 
-**KPIs**: `doe` is the name in `target_metrics`, `null` for a text-only one. `direction` as in `STEPS.md` step 4 (`higher_is_better`, `lower_is_better`, `target`, `none`, `pass_fail`). `inconclusive_zone` (in the unit of the limit; for a two-sided limit, the absolute deviation) and `not_applicable` (when the KPI is undefined in a run, and how that run counts) only where step 4 set them.
+**KPIs**: `doe` is the name in `target_metrics`, `null` for a text-only one. `direction` as in `STEPS.md` step 4 (`higher_is_better`, `lower_is_better`, `target`, `none`, `pass_fail`). `limit` (for `pass_fail`: the condition, as text), `inconclusive_zone` (`[from, to]` in the unit of the limit; for a two-sided limit, the absolute deviation) and `not_applicable` (when the KPI is undefined in a run, and how that run counts) only where step 4 set them.
 
-**Result quality**: `confidence` is a fraction, or `null` when none is claimed; `precision`, per KPI, the largest half-width of the confidence interval, as text with its unit; `validity` the rules that make a run or window unusable, each with `name`, `limit` (text, or `null` when it is only reported) and `then`.
+**Result quality**: `confidence` is a fraction, or `null` when none is claimed; `precision`, per KPI, the largest half-width of the confidence interval, as text with its unit; `accuracy`, per KPI, the measurement uncertainty it needs; `validity` the rules that make a run or window unusable, each with `name`, `limit` (text, or `null` when it is only reported) and `then`.
 
 **Links**: `where`, `bound_to`, KPI variables and `quality_attribute` take one value or a list. Every `where` and every KPI variable resolves to a TS-SC object or a signal in `signals`, or to a result of another Test Specification, written `<TS id>: <quantity>` (a baseline from a prerequisite TS).
 
