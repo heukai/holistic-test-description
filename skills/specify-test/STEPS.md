@@ -2,11 +2,12 @@
 
 Sources: the ERIGrid HTD guideline (`Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`, Test Specification section) and the Test Specification part of `Templates/ERIGrid2_Test_Description_Template.docx`, in https://github.com/ERIGrid2/holistic-test-description. Steps 6 and 7 are in `TEST-SYSTEM.md`.
 
-Labels used throughout the session and in all output files:
+Labels used throughout the session and in all output files. **A label, once shown, keeps its number.** When an item is dropped, its label is retired and not reused, so later rounds and files never renumber (a dropped `CR3` leaves `CR1`, `CR2`, `CR4`).
 - `F1…`: factors;
 - `KPI1…`: KPI definitions, one per target measure at least;
 - `C1…`: request constraints;
-- `S:<name>`: control function signals, by their machine-readable name;
+- `S:<name>`: control function signals, by their machine-readable name. If another TS of the same Test Case already binds the same control function (its `factors.json` or its node), reuse its signal names;
+- `CR1…`: Test Case change requests;
 - `K1…`: topology generator candidates, with lab constraints only (`LAB.md`).
 
 ## 1. Read and check
@@ -24,7 +25,7 @@ Frontier: which TS, if not given; missing inputs (a controller OuI without any c
 
 ## 2. Signals
 
-Only when the OuI is a controller. Read the control function per `CONTROL-FUNCTION.md`. Bind every input and every output to the TC-GSC role where it is measured or acted on, at a terminal where the sketch has one. Then classify each signal:
+Only when the OuI is a controller: its FuI or FuT describes how it **sets an output in response to an input** (a setpoint, a measurement, an event, a button press), by logic, a control law or a learned model. A passive component (a cable, a bulb, a tank) is not one. Do not ask the user when the Test Case settles it; state your reading under *Accepted unless you object*. Read the control function per `CONTROL-FUNCTION.md`. Bind every input and every output to the TC-GSC role where it is measured or acted on, at a terminal where the sketch has one. Then classify each signal:
 
 | Class | Meaning | Feeds |
 |---|---|---|
@@ -52,7 +53,8 @@ The Test Case's VAs are the factor space. Turn each VA this TS varies (`varies_a
 - **Variable**, grounded in an object of the test system: a role's attribute, a terminal quantity, or a control function signal of class test signal or fixed. Before the TS-SC exists (steps 3–5 run before step 7), ground it in the TC-GSC role and terminal; step 8 re-grounds it in the TS-SC.
 - **Range, levels or distribution**: the VA's `variability_range` made concrete for this TS. Keep the unit.
 - **Controllability**, copied from the VA.
-- **Role in the test**: **test factor** (varied on purpose), **nuisance** (uncontrollable, or controllable but not of interest), or **fixed** (held, with its value).
+- **Role in the test**: **test factor** (varied on purpose), **nuisance** (uncontrollable, or controllable but not of interest), or **fixed** (held, with its value). An uncontrollable VA is fixed only by selection (one bulb sample chosen for the whole TS); then it is also an uncertainty source, because the result holds for that instance only.
+- A VA the user decides not to vary or handle in this TS is not a factor: list it under Source of uncertainty (step 8), with how it is recorded.
 - **Handling** of a nuisance: **record** (measure it and analyse with it), **block** (group runs by it), **randomise** (spread it over runs).
 - **Provenance**: `stated_in_source` (the Test Case or the user's source gives it), `assumed` (you or the user set it in this session), or `usat` (a screened USAT factor, with its `htd:UncertaintyFactor` id).
 
@@ -77,7 +79,7 @@ For each of the TS's target measures, write a **KPI definition draft**:
 - **Expression** over grounded variables: observed signals, terminal quantities, factor values. Name each variable and where it is measured.
 - **Aggregation over time** within a run (mean, max, RMS, integral, time above a limit, settling time…), with the window.
 - **Aggregation over runs** (mean with confidence interval, quantile, worst case…).
-- **Unit** and **direction**: `higher_is_better`, `lower_is_better`, `target` (with the target value), or `none` for a characterization metric, which quantifies without better or worse.
+- **Unit** and **direction**: `higher_is_better`, `lower_is_better`, `target` (with the target value), `none` for a characterization metric, which quantifies without better or worse, or `pass_fail` for a verification check that each run passes or fails. A `pass_fail` KPI has a condition as its expression (`off if Phi <= 1 % of Phi(100 %)`), unit `1`, and over runs the share of runs that must pass (`all runs pass`, or a minimum share).
 - **Quality attribute**: the QA of this metric stays on the metric. A KPI can refer to a constraint's margin (e.g. distance to the return temperature limit).
 
 Propose a standard form where one exists (IEC, EN or grid-code definitions, or the control function's own objective). A target measure that is qualitative (a user rating) or cannot yet be expressed gets **text-only** with its reason.
@@ -93,7 +95,7 @@ KPI table, printed every round from step 4 on:
 
 ## 5. Design intent
 
-State the intent; do not design the runs.
+State the intent; do not design the runs. The Test Design names the factors, their levels and the method family. The run list (which combinations, in which order, how many runs) comes from the DoE tools. If the user wants a run layout now, record it as theirs, in their words, and mark it to be checked by the DoE tools; do not propose one.
 
 - **Method family**, by the kind of PoI the TS serves:
 
@@ -127,7 +129,7 @@ Fill every template field, after step 7. Field table, printed in this step and i
 | Initial system state | `initial_state` | operating point at the start of a run, from the baseline and the fixed factors |
 | Evolution of system state and test signals | `state_evolution` | how test signals and factors change during a run (profile, steps), from steps 2–3 |
 | Other parameters | `other_parameters` | fixed signals and fixed factors, with values; the model version for an AI controller |
-| Temporal resolution | `temporal_resolution` | below the fastest relevant update rate of a bound signal and fine enough for every KPI's time aggregation; state both |
+| Temporal resolution | `temporal_resolution` | at least as fine as the fastest relevant update rate of a bound signal (sampling at that rate or faster) and fine enough for every KPI's time aggregation; state both |
 | Source of uncertainty | `uncertainty_sources(_ref)` | nuisance factors (their VAs or uncertainty factors) and the control function's limitations |
 | Suspension / Stopping criteria | `stopping_criteria` | QA thresholds that end a run, safety limits of the SuT and of the TS-SC (constraints of step 6), the result-quality end criterion |
 
