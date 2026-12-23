@@ -5,7 +5,7 @@ Agent skills that help write ERIGrid Holistic Test Descriptions (HTD) together w
 | Skill | What it does |
 |---|---|
 | [`grill-test-case`](grill-test-case/SKILL.md) | Interviews you round by round to fill in a **Test Case**, top-down from a goal or bottom-up from an experiment (lifting the lab setup, E-SC, to the System under Test, TC-GSC): System under Test with a figure first, then typed PoIs, test criteria, metrics, variability and quality attributes. It then builds the **Qualification Strategy**: a mapping of every PoI and Test Criterion to outlined **Test Specifications**, with dependencies and sequencing. Output: one Markdown file with the Test Case, the mapping and seeded Test Specification templates, plus the same content machine-readable: an HTD-O test description (JSON, in the [HTD-O](https://github.com/ERIGrid2/holistic-test-description/tree/master/HTD-O) test-description schema) and its system configurations (SCM-O JSON-LD). |
-| [`specify-test`](specify-test/SKILL.md) | **Draft, not yet tested.** Takes one Test Specification seed from a `grill-test-case` export and completes the **Test Specification**, round by round: binds the control function's signals to the test system, turns variability attributes into concrete factors, drafts a KPI definition per target measure, and states the design intent. With a research infrastructure (RI-SC) it writes a topology request, judges the topology generator's candidates and builds the TS-SC from the chosen one. Output: the test description and configurations updated (TS completed, TS-SC, Experiment Specification seed), the topology request, and a factor file for the DoE mapping tool. Tools are named by role; their commands come from a local tool profile. |
+| [`specify-test`](specify-test/SKILL.md) | **Draft, not yet tested.** Takes one Test Specification seed from a `grill-test-case` export and completes the **Test Specification**, round by round, without needing a lab: binds the control function's signals to the test system (from any source that describes them), turns variability attributes into concrete factors, drafts a KPI definition per target measure, states the design intent, and writes the test system's requirements and the concrete test system (TS-SC). Lab constraints are optional: lab types give a requirement profile, and one lab's configuration (RI-SC) lets a topology generator propose candidates. Output: the test description and configurations updated (TS completed, TS-SC), the test system requirements, and a factor file for the DoE mapping tool. Tools are named by role; their commands come from a local tool profile. |
 
 ## Install
 
@@ -80,8 +80,9 @@ skills/                # the plugin: only this folder is copied on install
   specify-test/        # draft
     SKILL.md           # inputs, modes, rounds, steps
     STEPS.md           # signals, factors, KPIs, design intent, TS field table
-    CONTROL-FUNCTION.md  # reading a control function; AI-based controllers
-    TOPOLOGY.md        # topology request, generator run, selection, candidate to TS-SC
+    CONTROL-FUNCTION.md  # reading a control function from any source; AI-based controllers
+    TEST-SYSTEM.md     # test system requirements and the TS-SC
+    LAB.md             # optional lab constraints: RI-GSC profile, RI-SC generator candidates, ES seed
     OUTPUT.md          # files, field mapping, factors.json, checks
 HTD-O/                 # the ontology, schema and htdo tooling the export follows (not part of the plugin)
 ```

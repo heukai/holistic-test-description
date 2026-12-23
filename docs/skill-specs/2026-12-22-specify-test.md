@@ -1,6 +1,6 @@
 # `specify-test`: the Test Specification skill (design spec)
 
-Status: DRAFT 1 for owner review, 2026-12-22. Nothing is implemented. Builds on: the skill-chain outline and the topology generator integration plan of the grill-test-case work (2026-12-02), and the SCM-O v0.3 plan (tool integration, batch experiments, KPIs). Tool and lab names are generic here; the concrete tools are configured outside this repository.
+Status: DRAFT 1, 2026-12-22; owner decisions of 2026-12-23 in §11, which take precedence over §3, §4 and §8 where they differ. A first draft of the skill is in `skills/specify-test/`. Builds on: the skill-chain outline and the topology generator integration plan of the grill-test-case work (2026-12-02), and the SCM-O v0.3 plan (tool integration, batch experiments, KPIs). Tool and lab names are generic here; the concrete tools are configured outside this repository.
 
 ## 1. Purpose
 
@@ -117,3 +117,10 @@ With the topology generator and the DoE tools in place, `ground-experiment` redu
 ## 10. Acceptance
 
 On a district-heating lab case (private fixture; a public anonymised variant in the examples): test description and TC-GSC from `grill-test-case` → control function bound → factors and KPI drafts → topology request → generator candidates (≥ 3, diverse) → selection with recorded reasons → completed TS with TS-SC and ES seed, passing `htdo-validate` and `scmo.htd_alignment validate` without violations; `factors.json` accepted by the DoE mapping tool (or its gap list written).
+
+## 11. Owner decisions (2026-12-23)
+
+- **The skill is lab-independent.** A Test Specification does not depend on a lab. The skill completes it, TS-SC included, without a research infrastructure. Lab constraints (RI-GSC or RI-SC, the topology generator) are optional, at the user's choice, and not a requirement. This replaces the modes of §3: there is one path, with an optional lab branch. Step 6 writes lab-independent test system requirements; step 7 designs the TS-SC from them, or, with an RI-SC, chooses it from generator candidates.
+- **Decision 5 (control function sources):** read any source that carries the control function's semantics: SCM-O `scm:ControlFunction` where it exists, the ERIGrid2 template, and any other document, code or interface description, recording where each item came from.
+- **Decision 7 (where the skill lives):** in the public HTD repository, next to `grill-test-case`.
+- **Decision 8 (fixture):** the end-to-end test on a lab case is run internally. LightDimmer is the public example; other public ERIGrid test cases with a Test Specification may serve as further examples.

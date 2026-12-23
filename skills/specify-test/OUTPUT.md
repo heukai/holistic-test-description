@@ -4,9 +4,9 @@ Write the files in the user's working directory, next to the inputs. Update the 
 
 | File | Content | Format |
 |---|---|---|
-| `<ID>.test-description.json` | the TS completed; an ES seed (mode full) | HTD-O test-description schema **0.2** |
-| `<ID>.configurations.jsonld` | plus the TS-SC and, from an E-SC candidate, the E-SC | SCM-O JSON-LD, context as in `grill-test-case`'s `EXPORT.md` |
-| `<ID>.<TS>.topology-request.json` | the request (step 6); the requirement profile in modes profile and no RI | `specify-test/topology-request` 0.1-draft (`TOPOLOGY.md`) |
+| `<ID>.test-description.json` | the TS completed; an ES seed when an RI-SC was used (`LAB.md`) | HTD-O test-description schema **0.2** |
+| `<ID>.configurations.jsonld` | plus the TS-SC and, from a generator's E-SC candidate, the E-SC | SCM-O JSON-LD, context as in `grill-test-case`'s `EXPORT.md` |
+| `<ID>.<TS>.test-system-requirements.json` | the requirements (step 6); with lab constraints also the requirement profile or topology request | `specify-test/test-system-requirements` 0.1-draft (`TEST-SYSTEM.md`) |
 | `<ID>.<TS>.factors.json` | factors, KPI definitions, design intent: the input of the DoE mapping tool | `specify-test/factors` 0.1-draft (below) |
 | `<ID>.<TS>.test-specification.md` | the summary for people | Markdown (below) |
 
@@ -19,23 +19,23 @@ Change only the TS node being completed, and add its ES seed. Everything else st
 HTD-O 0.2 has no structured slots for factors, KPI definitions or signal bindings. They go as text, and the structured form goes in `factors.json`.
 
 - **TS node** (`STEPS.md` step 8 gives the field table): `status` `draft` (or `settled` once the user settles it), `version` `1.0`. Keep `test_case`, `qualifies`, `contributes_to`, `prerequisite_for`, `precedes`, `target_measures` and `varies_attribute` from the seed, unless the session changed the VAs varied.
-  - `test_system`: one line naming the TS-SC and the candidate's signature; `test_system_ref` → the TS-SC container. Modes profile and no RI: the cut as text, no `_ref`.
+  - `test_system`: one line naming the TS-SC (and the candidate's signature, when a generator proposed it); `test_system_ref` → the TS-SC container.
   - `input_parameters`: one entry per test signal and test factor, `"F1: heat demand at ss4, 10–50 kW, 5 levels"`; `input_parameters_ref` → the TS-SC terminals or components they act on.
   - `output_parameters`: one entry per observed signal and KPI variable; `output_parameters_ref` → their measurement points in the TS-SC.
   - `test_design`: three paragraphs, *Factors* (the factor table as lines), *KPIs* (one line per KPI with expression, aggregations, unit, direction), *Design intent* (method family, baseline, result quality). End with `Structured form: <ID>.<TS>.factors.json`.
   - `uncertainty_sources`: nuisance factors and control function limitations as text; `uncertainty_sources_ref` → their VA or `htd:UncertaintyFactor` ids.
   - `initial_state`, `state_evolution`, `other_parameters`, `temporal_resolution`, `stopping_criteria`, `rationale` as in step 8.
   - A field deferred: leave it out and list it, with its reason, in the TS's `description`. A field not applicable: `"not applicable: <reason>"`.
-- **ES seed** (mode full): append to `experiment_specifications` one node `<p>:ES<n>` (`<TS label>.ES1`, numbered after existing ones): `status` `seed`, `version` `0.1`, `test_specification` → the TS, `research_infrastructure` (the lab, as text) and `research_infrastructure_ref` → the RI-SC, `setup` (text) and `setup_ref` → the E-SC container (from an E-SC candidate only), `setup_uncertainties` from the RI components' limits that touch a KPI. Leave the rest to the Experiment Specification.
-- **Prefixes**: add every prefix a new `_ref` uses (the RI-SC's).
+- **ES seed** (with an RI-SC only, `LAB.md`): append to `experiment_specifications` one node `<p>:ES<n>` (`<TS label>.ES1`, numbered after existing ones): `status` `seed`, `version` `0.1`, `test_specification` → the TS, `research_infrastructure` (the lab, as text) and `research_infrastructure_ref` → the RI-SC, `setup` (text) and `setup_ref` → the E-SC container (from an E-SC candidate only), `setup_uncertainties` from the RI components' limits that touch a KPI. Leave the rest to the Experiment Specification.
+- **Prefixes**: add every prefix a new `_ref` uses (e.g. the RI-SC's).
 - **Test Case version**: do not change it. Its maturity is the Test Case's own (rule H15 judges the Test Case, not the TS).
 
 ## The configurations
 
 Add, do not rewrite. Follow `grill-test-case`'s `EXPORT.md` for the node patterns (*TS-SC* and *E-SC*, which apply here in forward planning too).
 
-- **TS-SC**: an artefact `<p>:<TS>-SC` (`htd:SpecificSystemConfigurationArtifact`, `scType` `htd:TS-SC`, `conformsToGSC` → the TC-GSC artefact) with a figure (`TS-SC: <TS>`) and a container `<p>:<TS>-SC-graph` (`configurationLevel` `scm:Specific`, `containerSCType` `htd:TS-SC`, `containerConformsTo` → the TC-GSC container). One component per role group (`TOPOLOGY.md`), ids `<p>:<TS>.ssN`, each `fillsRole` → `<p>:ssN`, with terminals and connection points like the TC-GSC.
-- **E-SC** (from an E-SC candidate): an artefact `<p>:<TS>-ESC` and container `<p>:<TS>-ESC-graph` (`scType` `htd:E-SC`, `configurationLevel` `scm:Specific`, `allocatedFrom` → the RI-SC), the candidate's components as the generator wrote them, plus one `scm:Realization` per realising component, and RI components typed also `scm:InterfacingComponent` with their job in `description`. Put the candidate's signature in the artefact's `description`.
+- **TS-SC**: an artefact `<p>:<TS>-SC` (`htd:SpecificSystemConfigurationArtifact`, `scType` `htd:TS-SC`, `conformsToGSC` → the TC-GSC artefact) with a figure (`TS-SC: <TS>`) and a container `<p>:<TS>-SC-graph` (`configurationLevel` `scm:Specific`, `containerSCType` `htd:TS-SC`, `containerConformsTo` → the TC-GSC container). One component per role instance (`TEST-SYSTEM.md` step 7), ids `<p>:<TS>.ssN`, each `fillsRole` → `<p>:ssN`, with terminals and connection points like the TC-GSC.
+- **E-SC** (from a generator's E-SC candidate, `LAB.md`): an artefact `<p>:<TS>-ESC` and container `<p>:<TS>-ESC-graph` (`scType` `htd:E-SC`, `configurationLevel` `scm:Specific`, `allocatedFrom` → the RI-SC), the candidate's components as the generator wrote them, plus one `scm:Realization` per realising component, and RI components typed also `scm:InterfacingComponent` with their job in `description`. Put the candidate's signature in the artefact's `description`.
 - Do not copy the RI-SC into the file. Refer to it by its id, and add its prefix to the context.
 
 ## `factors.json`
@@ -74,14 +74,14 @@ The input the DoE mapping tool needs: variability, KPIs and purpose, grounded in
 }
 ```
 
-Rules: a factor has exactly one of `levels`, `range`, `distribution` (text, e.g. `"normal(30, 5) kW"`) or `value`. A `nuisance` has a `handling`. Every `where` and every KPI variable resolves to a TS-SC object or a signal in `signals`. In modes profile and no RI, ground them in the TC-GSC (`dh:ss4.t1`) and set `test_system_ref` to `null`. `provenance` is `stated_in_source`, `assumed` or `usat`; with `usat`, add `uncertainty_factor` with its id.
+Rules: a factor has exactly one of `levels`, `range`, `distribution` (text, e.g. `"normal(30, 5) kW"`) or `value`. A `nuisance` has a `handling`. Every `where` and every KPI variable resolves to a TS-SC object or a signal in `signals`. `provenance` is `stated_in_source`, `assumed` or `usat`; with `usat`, add `uncertainty_factor` with its id.
 
 ## The Markdown summary
 
 `<ID>.<TS>.test-specification.md`, in the style of `grill-test-case`'s output:
 1. the Test Specification field table (`STEPS.md` step 8), with the TS-SC figure under *Specific Test System*;
 2. the signal binding, factor and KPI tables;
-3. the candidate comparison with the chosen candidate and every rejection reason (mode full);
+3. the candidate comparison, with the chosen candidate and every rejection reason (when a generator ran);
 4. **Open questions**, **Test Case change requests**, and **Experiment-level notes** (lab, equipment, measurement precision, data storage) for the Experiment Specification.
 
 ## Checks
@@ -93,9 +93,9 @@ Install HTD-O's tooling with `pip install "htd-o[schema] @ git+https://github.co
 3. With SCM-O's tooling, where available (not part of this repository): `python -m scmo.htd_alignment validate <ID>.ttl <ID>.configurations.jsonld --scm core,domains,gsc,realisation,htd`. It adds G12 (`fillsRole`), H10 (the TS-SC against the TS) and R01–R04 (the allocation).
 4. Skill-level checks, always:
    - both export files parse (the configurations as JSON-LD), and every `_ref` and id link resolves;
-   - every factor's `where` and every KPI variable is grounded in a TS-SC object (mode full) or a TC-GSC object;
+   - every factor's `where` and every KPI variable is grounded in a TS-SC object;
    - every control function signal is bound or has a reason;
-   - every topology request item is covered, and every role, signal, test factor and target measure is in some item's `covers`;
+   - every test system requirement is met by the TS-SC, and every role, signal, test factor and target measure is in some item's `covers`;
    - nothing outside the completed TS, its ES seed and the added configurations changed (compare with the `.bak` copies).
 
 Fix every violation. Report the warnings that remain and why, and say which checks ran.

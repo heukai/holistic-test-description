@@ -1,13 +1,13 @@
 # Steps, frontiers, tables
 
-Sources: the ERIGrid HTD guideline (`Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`, Test Specification section) and the Test Specification part of `Templates/ERIGrid2_Test_Description_Template.docx`, in https://github.com/ERIGrid2/holistic-test-description. Steps 6 and 7 are in `TOPOLOGY.md`.
+Sources: the ERIGrid HTD guideline (`Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`, Test Specification section) and the Test Specification part of `Templates/ERIGrid2_Test_Description_Template.docx`, in https://github.com/ERIGrid2/holistic-test-description. Steps 6 and 7 are in `TEST-SYSTEM.md`.
 
 Labels used throughout the session and in all output files:
 - `F1…`: factors;
 - `KPI1…`: KPI definitions, one per target measure at least;
 - `C1…`: request constraints;
 - `S:<name>`: control function signals, by their machine-readable name;
-- `K1…`: candidates.
+- `K1…`: topology generator candidates, with lab constraints only (`LAB.md`).
 
 ## 1. Read and check
 
@@ -16,11 +16,11 @@ Validate the inputs (`OUTPUT.md` checks 1–2 on the test description as read, w
 - the criteria it qualifies (Q), contributes to (C) or is a prerequisite for (P), with their PoIs and the PoI kind;
 - its target measures with their QAs;
 - the VAs it varies and the TS's cut of the SuT figure;
-- the mode (`SKILL.md`).
+- whether lab constraints count (`SKILL.md`, *Inputs*).
 
-Frontier: which TS, if not given; missing inputs for the mode (a controller OuI without a control function description; an RI-SC that is announced but not supplied); validation findings that touch this TS.
+Frontier: which TS, if not given; missing inputs (a controller OuI without any control function description; a research infrastructure that is announced but not supplied); whether to account for lab constraints; validation findings that touch this TS.
 
-*Done:* the seed and its context are shown, validation findings are listed, and the mode is confirmed.
+*Done:* the seed and its context are shown, validation findings are listed, and whether lab constraints count is settled.
 
 ## 2. Signals
 
@@ -58,7 +58,7 @@ The Test Case's VAs are the factor space. Turn each VA this TS varies (`varies_a
 
 Uncontrollable VAs become nuisance factors. A screened USAT factor that refines no VA of this TS is a candidate factor: ask whether it enters as a nuisance, and record a Test Case change request when it should be a VA.
 
-Ranges are what the TS needs, not what a lab can do. Clipping to facility limits is the DoE mapping tool's job; step 7 only checks that a candidate can reach them.
+Ranges are what the TS needs, not what a lab can do. Clipping to facility limits is the DoE mapping tool's job. With lab constraints, step 7 only checks that a candidate can reach them.
 
 Factor table, printed every round from step 3 on:
 
@@ -113,14 +113,14 @@ Range clipping, the concrete method and the run table are the DoE tools' job.
 
 ## 8. Complete the Test Specification
 
-Fill every template field. Mode full: after step 7, from the chosen candidate. Modes profile and no RI: after step 6. Field table, printed in this step and in *Done*:
+Fill every template field, after step 7. Field table, printed in this step and in *Done*:
 
 | TS field | Slot (`OUTPUT.md`) | Content |
 |---|---|---|
 | Reference to Test Case | `test_case`, `qualifies`, `contributes_to`, `prerequisite_for` | unchanged from the seed |
 | Title of Test | `name` | the seed's subject, sharpened if the steps changed it |
-| Test Rationale | `rationale` | why this TS exists in the Qualification Strategy, plus the chosen candidate and why (mode full) |
-| Specific Test System | `test_system`, `test_system_ref` | the TS-SC: figure and container (mode full); a cut of the TC-GSC as text otherwise |
+| Test Rationale | `rationale` | why this TS exists in the Qualification Strategy, plus, when the generator proposed candidates, the chosen one and why |
+| Specific Test System | `test_system`, `test_system_ref` | the TS-SC: figure and container (step 7) |
 | Target measures | `target_measures` | unchanged; KPI definitions in `test_design` |
 | Input and output parameters | `input_parameters(_ref)`, `output_parameters(_ref)` | inputs: test signals and test factors with their bindings; outputs: observed signals and KPI variables with their measurement points |
 | Test Design | `test_design`, `varies_attribute` | factors (step 3), KPI definitions (step 4), design intent (step 5), as text |
@@ -131,6 +131,6 @@ Fill every template field. Mode full: after step 7, from the chosen candidate. M
 | Source of uncertainty | `uncertainty_sources(_ref)` | nuisance factors (their VAs or uncertainty factors) and the control function's limitations |
 | Suspension / Stopping criteria | `stopping_criteria` | QA thresholds that end a run, safety limits of the SuT and of the TS-SC (constraints of step 6), the result-quality end criterion |
 
-In mode full, write the TS-SC by lifting the chosen candidate (`TOPOLOGY.md`, *From candidate to TS-SC*) and re-ground every factor, KPI variable and signal binding in its objects. Version `1.0` (test design), status `draft` until the user settles it, then `settled`.
+Every factor, KPI variable and signal binding is grounded in the TS-SC (step 7). Version `1.0` (test design), status `draft` until the user settles it, then `settled`.
 
 *Done:* every field is filled, deferred with a reason, or marked not applicable.

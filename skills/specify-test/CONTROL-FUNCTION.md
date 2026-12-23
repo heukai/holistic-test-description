@@ -1,13 +1,16 @@
 # Control function description
 
-When the OuI is a controller, step 2 needs its control function: the inputs it reads, the outputs it sets, its parameters and its limitations. Two sources, read into one structure.
+When the OuI is a controller, step 2 needs its control function: the inputs it reads, the outputs it sets, its parameters and its limitations. Read every source the user has into one structure (below). What counts is the information, not the form it comes in.
 
 ## Sources
 
-- **SCM-O `scm:ControlFunction`** (JSON-LD or Turtle), the structured form of the ERIGrid2 Control Function template. Use it as given. If the test description's function node already has the control function's IRI as `id` (`grill-test-case`, `EXPORT.md`), it is the same function; otherwise ask which function node it describes.
-- **ERIGrid2 Control Function template** (`Templates/ERIGrid2_Control_Function_Template.docx` or `.pdf` in https://github.com/ERIGrid2/holistic-test-description, form v1.0). Read the tables by their title cells: *Control Function Identification*, *Functional Description*, *Limitations*, *Control Function Input* (one table per input), *Control Function Output* (one per output), *Use Cases*, *Diagrams*, and the detailed description sections (*Deterministic*, *Stochastic*, *Algorithmic Functions*). Only cell contents count. Show the structure you read as the first table of step 2 and list every empty or ambiguous cell as a question.
+Use each source the user gives, in this order of preference. Fill each item of the structure from the best source that has it.
 
-Without either source, ask for one. If the user has neither, collect the inputs and outputs in step 2 as questions: name, unit, range, update rate, and where each is read or set.
+1. **SCM-O `scm:ControlFunction`** (JSON-LD or Turtle), the structured form of the ERIGrid2 Control Function template. Use it as given. If the test description's function node already has the control function's IRI as `id` (`grill-test-case`, `EXPORT.md`), it is the same function. Otherwise, ask which function node it describes.
+2. **ERIGrid2 Control Function template** (`Templates/ERIGrid2_Control_Function_Template.docx` or `.pdf` in https://github.com/ERIGrid2/holistic-test-description, form v1.0). Read the tables by their title cells: *Control Function Identification*, *Functional Description*, *Limitations*, *Control Function Input* (one table per input), *Control Function Output* (one per output), *Use Cases*, *Diagrams*, and the detailed description sections (*Deterministic*, *Stochastic*, *Algorithmic Functions*). Only cell contents count.
+3. **Anything else that carries the same information**: a datasheet or manual (I/O lists, setpoint ranges, sample rates), a paper or report (the control law, its parameters, its validity domain), source code or configuration (inputs, outputs, parameter defaults, cycle time), an interface description (Modbus or IEC 61850 data points, an API), or the Test Case's own Narrative and FuI specification.
+
+Record, for each item, where it came from (`source`: file and section, page or line). Mark a value you derived rather than read (a range inferred from a data type, an update rate from a cycle time) as `assumed`. Show the structure as the first table of step 2, and list every empty, conflicting or assumed item as a question. When the user has no source at all, collect the inputs and outputs in step 2 as questions: name, unit, range, update rate, and where each is read or set.
 
 ## Structure
 
