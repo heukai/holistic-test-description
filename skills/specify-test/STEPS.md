@@ -6,7 +6,7 @@ Labels used throughout the session and in all output files. **A label, once show
 - `F1…`: factors;
 - `KPI1…`: KPI definitions, one per target measure at least;
 - `C1…`: request constraints;
-- `S:<name>`: control function signals, by their machine-readable name. If another TS of the same Test Case already binds the same control function (its `factors.json` or its node), reuse its signal names;
+- `S:<name>`: control function signals, by their machine-readable name. If another TS of the same Test Case already binds the same control function (its `factors.json` or its node), reuse its signal names. The skill's worked example shows the form only: take no names, values or ranges from it;
 - `CR1…`: Test Case change requests;
 - `K1…`: topology generator candidates, with lab constraints only (`LAB.md`).
 
@@ -82,7 +82,7 @@ For each of the TS's target measures, write a **KPI definition draft**:
 - **Unit** and **direction**: `higher_is_better`, `lower_is_better`, `target` (with the target value), `none` for a characterization metric, which quantifies without better or worse, or `pass_fail` for a verification check that each run passes or fails. A `pass_fail` KPI has a condition as its expression (`off if Phi <= 1 % of Phi(100 %)`), unit `1`, and over runs the share of runs that must pass (`all runs pass`, or a minimum share).
 - **Quality attribute**: the QA of this metric stays on the metric. A KPI can refer to a constraint's margin (e.g. distance to the return temperature limit).
 
-Propose a standard form where one exists (IEC, EN or grid-code definitions, or the control function's own objective). A target measure that is qualitative (a user rating) or cannot yet be expressed gets **text-only** with its reason.
+Propose a standard form where one exists (IEC, EN or grid-code definitions, or the control function's own objective). A **rating on a scale** (Likert, ordinal scores) gets a KPI definition too: the questionnaire items as the expression, one rating per item and occasion over time, and an ordinal aggregation over runs (median, IQR, counts per group), never a mean of ranks unless the user asks. Mark a target measure **text-only**, with its reason, only when no expression is possible yet (free-text answers, a measure the Test Case leaves undefined).
 
 KPI table, printed every round from step 4 on:
 

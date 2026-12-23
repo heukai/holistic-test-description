@@ -31,4 +31,26 @@ The agent:
 | An extra top-level key `uncertainty_sources` in `factors.json` | the format's keys are listed as complete |
 | Signal names were reused from the TS3 example, with no rule saying whether to | reuse a sibling TS's signal names for the same control function |
 
-The fixes have not been re-tested in a second interview.
+The fixes were re-tested in interview 2, below.
+
+## Interview 2 (LightDimmer TS4), testing the fixes
+
+Run against `ae6c242`, from a fresh copy of the same export. TS4 is a validation with people as subjects and a qualitative metric (a Likert score). It took three rounds plus a confirmation. Two answers departed from the recommendations: dropping the mounting factor, and adding a questionnaire item beyond TM4.
+
+**Result:** passes `htdo-validate` with no findings and the skill-level checks. Only the TS4 node changed; the TS4 TS-SC was added and every component fills its role. `factors.json` has only the format's keys. The agent raised two change requests: an acoustic coupling (TCR3 judges the click sound, but the TC-GSC has no acoustic edge), and a target metric for the added item.
+
+**The fixes held:**
+- The controller reading was stated under *Accepted unless you object*, not asked.
+- The dropped factor stayed retired (~~F5~~), with no renumbering.
+- No run list was proposed: scenarios, paces and repetitions only.
+- The added item beyond TM4 became a change request; the Test Case was not changed.
+
+**It also handled the study well:** one user per session in the TS-SC, with the panel size treated as result quality. Consent and withdrawal were in the stopping criteria, and data protection went to the Experiment-level notes.
+
+**Gaps found, and the fix in the skill:**
+
+| Gap | Fix |
+|---|---|
+| A Likert rating was marked text-only but still given an aggregation and a direction | `STEPS.md` step 4: a rating on a scale gets a KPI definition with an ordinal aggregation; text-only only when no expression is possible |
+| Fixed parameters that are no VA (bulb, supply) had `varies_attribute` `null`, and the rule asked for a change request only for varied factors | `OUTPUT.md`: a fixed factor that is no VA has `null` and no change request |
+| Signal names were taken from the skill's worked example, not from this Test Case | the worked example shows the form only; no names, values or ranges are taken from it |
