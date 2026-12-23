@@ -10,14 +10,14 @@ Use the guideline's notation in the matrix and in the output.
 - **Criterion dependency**: which TS qualifies which TCR. `TC.TCR1 ← TS1` (TCR1 is qualified in TS1); `TC.TCR2 ← (TS2 && TS3)` (TCR2 needs both results combined).
 - **Decomposition dependency**, two kinds:
   - a SuT subsystem becomes the OuI of its own TS: `TC.SuT.ss2 → TS1.OuI`, typically because it has unknown dynamics that must be characterized first;
-  - **test-bed characterization**: an RI component becomes the OuI of its own TS, numbered `TS0` (`TS0a`, `TS0b`…): `RI.dc_supply → TS0.OuI`, because one of its limits (a setup uncertainty) may distort a target metric. The RI component never enters the SuT for this.
+  - **test-bed characterization**: an RI component becomes the OuI of its own TS, numbered `TS0` (`TS0a`, `TS0b`…): `RI.dc_supply → TS0.OuI`, because one of its limits (a setup uncertainty) may distort a target metric. The RI component never enters the SuT for this. Its *specific test system* is therefore not a cut of the SuT figure: draw a small figure of its own, titled `Test bed: <TS ID>`, with the RI component double-bordered and SuT roles, where it needs them, by their `ssN`.
 - **Sequencing**: `TS1 < TS2` (TS1 before TS2); `TS2 | (TS3 < TS4)` (TS2 in parallel with the TS3–TS4 chain).
 
 ## Steps
 
 Phase 2 follows the guideline's top-down steps. The questions under each step are the frontier for that step.
 
-1. **Goal sharpening.** Does any PoI depend on another: does qualifying one need the result of another first (a characterization feeding a verification, say)? Record such relations as `PoI1 → PoI2`. PoIs with no relation stay independent peers; never impose a ranking.
+1. **Goal sharpening.** Does any PoI depend on another: does qualifying one need the result of another first (a characterization feeding a verification, say)? Record such relations as `PoI1 → PoI2`, read "PoI1 is needed by PoI2" (in the export: `depends_on` PoI1, on PoI2). PoIs with no relation stay independent peers; never impose a ranking.
 2. **Breakdown.** Name SuT subsystems and sub-FuTs. Associate each PoI with the OuI/FuI it qualifies. Ask which subsystems must be qualified on their own first, and which RI components need test-bed characterization (decomposition dependency).
 3. **Group into Test Specifications.** Do the PoIs and TCRs need different testing approaches (different SuT subset, different signals, human subjects vs instruments, simulation vs hardware)? Each distinct approach is a TS. For each TS, settle its **subject** (one line: what it qualifies), its OuI (the TC OuI or a subsystem), and the PoIs and TCRs it covers.
 4. **Combine.** For every TCR: which TS qualifies it, alone or combined? How are results combined into the PoI outcome (comparison, statistical pooling, one TS calibrating another)? Which factors vary between TSs that share a reference system, and are they test factors or nuisances?
@@ -52,7 +52,7 @@ One block per TS, at outline depth only:
 Phase 2 is done when all pass.
 
 - **Every TCR covered.** Each TCR has at least one Q, or a set of C cells with a stated combination, or is explicitly *deferred* with a reason.
-- **Every TS earns its place.** Each TS covers at least one TCR.
+- **Every TS earns its place.** Each TS has a Q or a C, or it is a **prerequisite-only** TS: it has a P, a decomposition dependency, and a TS that it precedes. Rule H12 of `htdo.validate` warns about every prerequisite-only TS. That is expected: report it so, and never add a Q or C to silence it.
 - **Every PoI closed.** Each PoI is fully qualified once its TSs are done, or its open TCRs are deferred.
 - **Combination stated.** Every TCR with C cells says how the results combine.
 - **Prerequisites explicit.** Every P cell has a decomposition dependency and a sequencing entry.

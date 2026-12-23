@@ -37,7 +37,7 @@ HTD-O 0.2 has no structured slots for factors, KPI definitions or signal binding
 Add, do not rewrite. Follow `grill-test-case`'s `EXPORT.md` for the node patterns (*TS-SC* and *E-SC*, which apply here in forward planning too).
 
 - **TS-SC**: an artefact `<p>:<TS>-SC` (`htd:SpecificSystemConfigurationArtifact`, `scType` `htd:TS-SC`, `conformsToGSC` → the TC-GSC artefact) with a figure (`TS-SC: <TS>`) and a container `<p>:<TS>-SC-graph` (`configurationLevel` `scm:Specific`, `containerSCType` `htd:TS-SC`, `containerConformsTo` → the TC-GSC container). One component per role instance (`TEST-SYSTEM.md` step 7), ids `<p>:<TS>.ssN`, each `fillsRole` → `<p>:ssN`, with terminals and connection points like the TC-GSC.
-- **E-SC** (from a generator's E-SC candidate, `LAB.md`): an artefact `<p>:<TS>-ESC` and container `<p>:<TS>-ESC-graph` (`scType` `htd:E-SC`, `configurationLevel` `scm:Specific`, `allocatedFrom` → the RI-SC), the candidate's components as the generator wrote them, plus one `scm:Realization` per realising component, and RI components typed also `scm:InterfacingComponent` with their job in `description`. Put the candidate's signature in the artefact's `description`.
+- **E-SC** (from a generator's E-SC candidate, `LAB.md`): an artefact `<p>:<TS>-ESC` and container `<p>:<TS>-ESC-graph` (`scType` `htd:E-SC`, `configurationLevel` `scm:Specific`, `allocatedFrom` → the RI-SC), the candidate's components as nodes of this E-SC, each `allocatedFrom` → its RI-SC object (`LAB.md`), plus one `scm:Realization` per realising component, and RI components typed also `scm:InterfacingComponent` with their job in `description`. Put the candidate's signature in the artefact's `description`.
 - Do not copy the RI-SC into the file. Refer to it by its id, and add its prefix to the context.
 
 ## `factors.json`
@@ -122,7 +122,7 @@ Install HTD-O's tooling with `pip install "htd-o[schema] @ git+https://github.co
 
 1. `python -m htdo.description to-rdf <ID>.test-description.json -o <ID>.ttl`: the description validates against the HTD-O JSON Schema and converts.
 2. `python -m htdo.validate <ID>.ttl`: HTD-O rules H01–H19. H11–H14 matter most here: the TS still earns its place, its prerequisites are explicit, and no two TSs share test object, test system and approach (H14). H12 warns about every TS that is only a prerequisite (a test-bed characterization, `TS0`): that is expected; report it as such. Delete the `.ttl` afterwards, unless the user wants it.
-3. With SCM-O's tooling, where available (not part of this repository): `python -m scmo.htd_alignment validate <ID>.ttl <ID>.configurations.jsonld --scm core,domains,gsc,realisation,htd`. It adds G12 (`fillsRole`), H10 (the TS-SC against the TS) and R01–R04 (the allocation).
+3. With SCM-O's tooling, where available (not part of this repository): `python -m scmo.htd_alignment validate <ID>.ttl <ID>.configurations.jsonld --scm core,domains,gsc,realisation,htd`. It adds G12 (`fillsRole`), H10 (the TS-SC against the TS) and R01–R04 (the allocation). With an E-SC, pass the RI-SC file too: without it, V03 reports the RI-SC as missing.
 4. Skill-level checks, always:
    - both export files parse (the configurations as JSON-LD), and every `_ref` and id link resolves;
    - every factor's `where` and every KPI variable is grounded in a TS-SC object;

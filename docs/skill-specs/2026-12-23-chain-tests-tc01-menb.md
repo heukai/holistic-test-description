@@ -13,7 +13,7 @@
 
 ## Result
 
-All four exports convert and pass `htdo-validate` without violations. The only warnings are H12 on test-bed characterizations, which qualify no criterion by design. An independent script confirmed that links resolve, that only the completed TS changed, that factors and KPI variables are grounded, and that requirements cover every role, signal, test factor and target measure. SCM-O's rules could not run.
+All four exports convert and pass `htdo-validate` without violations. The only warnings are H12 on test-bed characterizations, which qualify no criterion by design. An independent script confirmed that links resolve, that only the completed TS changed, that factors and KPI variables are grounded, and that requirements cover every role, signal, test factor and target measure. SCM-O's rules could not run during the interviews; they were run afterwards (below).
 
 **Against sources the agents did not see (MENB).** The benchmark publishes its own Test Specification and source code.
 - *Defects in the voltage controller's form that the agent found by tracing the pseudocode*, confirmed in the source code: the setpoint holds its last value inside the ±10 % band; the rounding is asymmetric, and nothing changes when the result is a whole number of steps; the thresholds are described the wrong way round.
@@ -40,16 +40,30 @@ All four exports convert and pass `htdo-validate` without violations. The only w
 
 The new format was tested once: a fresh agent wrote both factor files from the readable summaries and the format section alone. It invented no keys and arrived at the same factors, KPIs and signals. The ambiguities it reported were then fixed. The other fixes have not been re-tested.
 
-## Findings on `grill-test-case` (not changed)
+## Findings on `grill-test-case`, and the fixes
 
-Reported independently by both agents unless marked:
-1. Test-bed characterizations (`TS0`) trigger H12, and nothing says that this is expected, or whether a P cell counts as covering a TCR.
-2. The available `scmd:` domains are not listed. TC01 needed ICT and medium voltage; ICT was defined locally without the required parent domain.
-3. A test-bed characterization needs a figure, but figures are defined as cuts of the SuT, which a lab component never enters.
-4. A draft that holds a Test Case, a planned Test Specification and a planned Experiment Specification fits none of the three entry situations, and the planned Experiment Specification has almost no place in the export.
-5. It is unclear which fields may be asked about in round 1 when the draft is mostly filled.
-6. Nothing says what to write when the author is not known.
-7. No rule for a with / without comparison (tap active or locked): variability attribute or test parameter? (TC01)
-8. A quality attribute that spans several metrics has to be split, because the schema allows one `for_metric`. (MENB)
-9. An assumed number in `result_quality` cannot be marked as assumed. (MENB)
-10. Multiplicities have no property in the configuration file. (MENB)
+Reported independently by both agents unless marked.
+
+| Finding | Fix |
+|---|---|
+| Test-bed characterizations (`TS0`) trigger H12, unexplained; does a P cell count? | `QUALIFICATION.md`: a prerequisite-only TS earns its place; H12 is expected and reported as such |
+| The `scmd:` domains are not listed; ICT and medium voltage were improvised | `EXPORT.md`: table of domains with their semantics |
+| A test bed has no place in a figure cut from the SuT | `QUALIFICATION.md`: its own figure, titled `Test bed: <TS ID>` |
+| A mixed draft fits no entry; a planned Experiment Specification is lost | `SKILL.md`: entry *Mixed draft*; `EXPORT.md`: a text-only ES seed |
+| What may be asked in round 1 of a mostly filled draft | `SKILL.md`: a failing field is asked about once the fields it depends on are settled; more per round on request |
+| Author not known | `TEMPLATE.md`: an organisation is valid; else leave it out and list it as open |
+| With / without comparison: VA or parameter? (TC01) | `TEMPLATE.md`: a controllable VA with two levels |
+| A QA over several metrics (MENB) | `EXPORT.md`: one node per metric, `QA2.TM1` |
+| An assumed number in `result_quality` (MENB) | `EXPORT.md`: marked in the text |
+| Multiplicity has no property (MENB) | `EXPORT.md`: in the component's name |
+
+## SCM-O validation, run afterwards
+
+`scmo.htd_alignment validate` (modules core, domains, gsc, realisation, htd) on all exports, G12 and H10 included:
+- no violation or warning on both LightDimmer examples and the TS2 and TS4 interview outputs;
+- no violation on TC01 and MENB. Warnings: D05 (the improvised ICT domain has no parent) and D02 (a direction on a thermal terminal, for ambient temperature). Both come from `grill-test-case` and are fixed by the domain table;
+- the lab-branch output (LightDimmer TS1) was **wrong**: its E-SC reused the lab's own nodes (C15, H04). `LAB.md` now asks for E-SC nodes of their own, each `allocatedFrom` its RI-SC object.
+
+The new rules were applied to copies of the TC01, MENB and TS1 exports. TC01 and MENB then give only the expected H12 warnings; TS1, with its E-SC and the RI-SC file, gives none. (The staged lab configuration also had terminals joined twice, C11; that was corrected in the test data.)
+
+**Export test.** A fresh agent wrote the TC01 export from the readable Test Case and the updated instructions alone. It passes HTD-O and SCM-O validation with only the expected H12 warnings, and applied the new rules for domains, the planned experiment, the author, test beds and with / without comparisons. The ambiguities it reported were then fixed in `EXPORT.md`. The changes to the interview itself (mixed drafts, round 1) have not been re-tested in an interview.
