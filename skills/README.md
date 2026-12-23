@@ -84,6 +84,7 @@ skills/                # the plugin: only this folder is copied on install
     TEST-SYSTEM.md     # test system requirements and the TS-SC
     LAB.md             # optional lab constraints: RI-GSC profile, RI-SC generator candidates, ES seed
     OUTPUT.md          # files, field mapping, factors.json, checks
+    examples/          # worked example: LightDimmer TS3 completed (test description, TS-SC, requirements, factors, summary)
 HTD-O/                 # the ontology, schema and htdo tooling the export follows (not part of the plugin)
 ```
 

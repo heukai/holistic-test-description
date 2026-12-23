@@ -1,0 +1,237 @@
+{
+  "format": "specify-test/factors",
+  "format_version": "0.1-draft",
+  "test_description": "LightDimmer.test-description.json",
+  "test_specification": "ld:TS3",
+  "test_system_ref": "ld:TS3-SC-graph",
+  "purpose": {
+    "pois": [
+      "ld:PoI2"
+    ],
+    "kinds": [
+      "characterization"
+    ],
+    "criteria": [
+      "ld:TCR2",
+      "ld:TCR1b"
+    ]
+  },
+  "signals": [
+    {
+      "name": "S:button_contact",
+      "direction": "in",
+      "unit": "1",
+      "range": [
+        "released",
+        "pressed"
+      ],
+      "update_rate": "event (contact sampled about every 10 ms, assumed)",
+      "bound_to": "ld:TS3.ss2.t3",
+      "classes": [
+        "test signal"
+      ],
+      "source": "FuI1, FuI2 specification",
+      "provenance": "assumed"
+    },
+    {
+      "name": "S:mains_voltage",
+      "direction": "in",
+      "unit": "V",
+      "range": [
+        207,
+        253
+      ],
+      "update_rate": "continuous, 50 Hz",
+      "bound_to": "ld:TS3.ss1.t1",
+      "classes": [
+        "observed"
+      ],
+      "source": "cp1 '230 V AC'",
+      "provenance": "assumed"
+    },
+    {
+      "name": "S:dimmed_output",
+      "direction": "out",
+      "unit": "V",
+      "range": [
+        0,
+        230
+      ],
+      "update_rate": "every half-cycle, 10 ms",
+      "bound_to": "ld:TS3.ss2.t2",
+      "classes": [
+        "observed"
+      ],
+      "source": "FuI2 specification, cp2 'dimmed AC'",
+      "provenance": "assumed"
+    },
+    {
+      "name": "S:stored_level",
+      "direction": "internal",
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "update_rate": "on switch-off",
+      "bound_to": null,
+      "classes": [
+        "internal"
+      ],
+      "reason": "level memory inside the dimmer, not reachable by the test; FuI3 is verified in TS2",
+      "source": "FuI3 specification",
+      "provenance": "assumed"
+    }
+  ],
+  "factors": [
+    {
+      "id": "F1",
+      "varies_attribute": "ld:VA3",
+      "variable": {
+        "quantity": "bulb type",
+        "unit": "1",
+        "where": "ld:TS3.ss3"
+      },
+      "role": "test",
+      "controllability": "controllable",
+      "levels": [
+        "incandescent 60 W",
+        "dimmable LED 8 W"
+      ],
+      "provenance": "stated_in_source"
+    },
+    {
+      "id": "F2",
+      "varies_attribute": null,
+      "test_case_change_request": "CR1",
+      "variable": {
+        "quantity": "dimming level, output RMS voltage relative to the 100 % level",
+        "unit": "%",
+        "where": "ld:TS3.ss2.t2"
+      },
+      "role": "test",
+      "controllability": "controllable",
+      "levels": [
+        100,
+        75,
+        50,
+        25,
+        "minimum"
+      ],
+      "provenance": "assumed"
+    },
+    {
+      "id": "F3",
+      "varies_attribute": "ld:VA4",
+      "variable": {
+        "quantity": "bulb sample within type",
+        "unit": "1",
+        "where": "ld:TS3.ss3"
+      },
+      "role": "nuisance",
+      "controllability": "uncontrollable",
+      "levels": [
+        "sample 1",
+        "sample 2",
+        "sample 3",
+        "sample 4",
+        "sample 5"
+      ],
+      "handling": "block",
+      "provenance": "assumed"
+    },
+    {
+      "id": "F4",
+      "varies_attribute": "ld:VA1",
+      "variable": {
+        "quantity": "supply voltage",
+        "unit": "V",
+        "where": "ld:TS3.ss1.t1"
+      },
+      "role": "nuisance",
+      "controllability": "uncontrollable",
+      "distribution": "normal(230, 11.5) V",
+      "handling": "record",
+      "provenance": "stated_in_source"
+    },
+    {
+      "id": "F5",
+      "varies_attribute": "ld:VA2",
+      "variable": {
+        "quantity": "ambient light",
+        "unit": "W/m2 equivalent irradiance",
+        "where": "ld:TS3.ss5.t1"
+      },
+      "role": "nuisance",
+      "controllability": "uncontrollable",
+      "range": [
+        100,
+        1000
+      ],
+      "handling": "record",
+      "provenance": "stated_in_source"
+    }
+  ],
+  "kpis": [
+    {
+      "id": "KPI1",
+      "target_metric": "ld:TM1",
+      "expression": "Phi",
+      "variables": {
+        "Phi": "ld:TS3.ss3.t2"
+      },
+      "over_time": "mean over a 10 s steady window per level",
+      "over_runs": "mean per bulb type and level, 95 % CI",
+      "unit": "lm",
+      "direction": "none",
+      "quality_attribute": "ld:QA2"
+    },
+    {
+      "id": "KPI2",
+      "target_metric": "ld:TM2",
+      "expression": "100 * Phi(F2 = minimum) / Phi_baseline_TS1",
+      "variables": {
+        "Phi": "ld:TS3.ss3.t2",
+        "Phi_baseline_TS1": "ld:TS1: undimmed flux of the same sample"
+      },
+      "over_time": "mean over a 10 s steady window",
+      "over_runs": "mean per bulb type, 95 % CI",
+      "unit": "%",
+      "direction": "none",
+      "quality_attribute": "ld:QA2"
+    },
+    {
+      "id": "KPI3",
+      "target_metric": "ld:TM3",
+      "expression": "Pst_LM(light waveform), IEC TR 61547-1",
+      "variables": {
+        "light waveform": "ld:TS3.ss3.t2"
+      },
+      "over_time": "one value per observation interval of IEC TR 61547-1, per level",
+      "over_runs": "mean per bulb type and level, 95 % CI",
+      "unit": "1",
+      "direction": "none",
+      "quality_attribute": "ld:QA4"
+    }
+  ],
+  "design": {
+    "method_family": "full factorial over F1 x F2 (discrete factors), blocked by F3",
+    "baseline": "100 % level; undimmed baselines of TS1",
+    "result_quality": {
+      "confidence": 0.95,
+      "repetitions": 3,
+      "samples_per_type": 5
+    }
+  },
+  "test_case_change_requests": [
+    {
+      "id": "CR1",
+      "change": "add a controllable VA 'Dimming level' {100, 75, 50, 25 %, minimum} for PoI2, acting on ss2",
+      "reason": "TCR2 judges flicker per dimming level, but no VA carries the level"
+    }
+  ],
+  "open": [
+    "Is 5 samples per type enough for the 95 % CI of QA2 and QA4? Check once TS1 gives the spread of the baselines.",
+    "Sampling rate and observation interval of Pst_LM, from IEC TR 61547-1."
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "format": "specify-test/test-system-requirements",
+  "format_version": "0.1-draft",
+  "test_description": "LightDimmer.test-description.json",
+  "test_specification": "ld:TS3",
+  "tc_gsc_ref": "ld:SuT-graph",
+  "roles": [
+    {
+      "id": "R1",
+      "role_ref": "ld:ss1",
+      "name": "LV grid",
+      "multiplicity": "1",
+      "ratings": {
+        "voltage_V": 230,
+        "frequency_Hz": 50
+      },
+      "covers": [
+        "ld:ss1",
+        "S:mains_voltage",
+        "F4"
+      ]
+    },
+    {
+      "id": "R2",
+      "role_ref": "ld:ss2",
+      "name": "Light dimmer",
+      "multiplicity": "1",
+      "oui": true,
+      "covers": [
+        "ld:ss2",
+        "S:dimmed_output",
+        "S:button_contact"
+      ]
+    },
+    {
+      "id": "R3",
+      "role_ref": "ld:ss3",
+      "name": "Bulb",
+      "multiplicity": "1 per run",
+      "required_type": "E27 bulbs, incandescent and LED dimmable on phase-cut dimmers",
+      "covers": [
+        "ld:ss3",
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "id": "R4",
+      "role_ref": "ld:ss4",
+      "name": "User (operator in this TS)",
+      "multiplicity": "1",
+      "covers": [
+        "ld:ss4"
+      ]
+    },
+    {
+      "id": "R5",
+      "role_ref": "ld:ss5",
+      "name": "Ambient light",
+      "multiplicity": "1",
+      "covers": [
+        "ld:ss5",
+        "F5"
+      ]
+    }
+  ],
+  "couplings": [
+    {
+      "id": "P1",
+      "between": [
+        "ld:ss1",
+        "ld:ss2"
+      ],
+      "domain": "scmd:LV",
+      "allowed_shapes": [
+        "series"
+      ],
+      "covers": [
+        "ld:cp1"
+      ]
+    },
+    {
+      "id": "P2",
+      "between": [
+        "ld:ss2",
+        "ld:ss3"
+      ],
+      "domain": "scmd:LV",
+      "allowed_shapes": [
+        "series"
+      ],
+      "covers": [
+        "ld:cp2"
+      ]
+    },
+    {
+      "id": "P3",
+      "between": [
+        "ld:ss4",
+        "ld:ss2"
+      ],
+      "domain": "ld:Haptic",
+      "allowed_shapes": [
+        "direct"
+      ],
+      "covers": [
+        "ld:cp3"
+      ]
+    },
+    {
+      "id": "P4",
+      "between": [
+        "ld:ss3",
+        "ld:ss4"
+      ],
+      "domain": "ld:Photometric",
+      "allowed_shapes": [
+        "direct"
+      ],
+      "covers": [
+        "ld:cp4"
+      ]
+    },
+    {
+      "id": "P5",
+      "between": [
+        "ld:ss5",
+        "ld:ss4"
+      ],
+      "domain": "ld:Photometric",
+      "allowed_shapes": [
+        "direct"
+      ],
+      "covers": [
+        "ld:cp5"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "inherent",
+      "on": "ld:ss2",
+      "expression": "bulb power <= rated load of the dimmer",
+      "source": "dimmer rating (open)",
+      "covers": [
+        "ld:ss2",
+        "F1"
+      ]
+    },
+    {
+      "id": "C2",
+      "kind": "functional",
+      "on": "ld:ss1.t1",
+      "expression": "207 V <= supply voltage <= 253 V",
+      "source": "230 V +/- 10 %, nominal LV supply (assumed)",
+      "covers": [
+        "F4"
+      ]
+    },
+    {
+      "id": "C3",
+      "kind": "functional",
+      "on": "ld:ss5.t1",
+      "expression": "ambient light stable within a run and recorded before each run",
+      "source": "QA2, QA4 (result quality)",
+      "covers": [
+        "F5",
+        "ld:TM1",
+        "ld:TM3"
+      ]
+    }
+  ],
+  "observability": [
+    {
+      "id": "O1",
+      "quantity": "luminous flux",
+      "where": "ld:ss3.t2",
+      "min_rate": "1 s",
+      "accuracy": "small against the 95 % CI of QA2 (open)",
+      "covers": [
+        "ld:TM1",
+        "ld:TM2",
+        "KPI1",
+        "KPI2"
+      ]
+    },
+    {
+      "id": "O2",
+      "quantity": "light waveform",
+      "where": "ld:ss3.t2",
+      "min_rate": "per IEC TR 61547-1 (open)",
+      "covers": [
+        "ld:TM3",
+        "KPI3"
+      ]
+    },
+    {
+      "id": "O3",
+      "quantity": "output RMS voltage",
+      "where": "ld:ss2.t2",
+      "min_rate": "1 s",
+      "covers": [
+        "S:dimmed_output",
+        "F2"
+      ]
+    },
+    {
+      "id": "O4",
+      "quantity": "supply voltage",
+      "where": "ld:ss1.t1",
+      "min_rate": "1 s",
+      "covers": [
+        "S:mains_voltage",
+        "F4"
+      ]
+    },
+    {
+      "id": "O5",
+      "quantity": "ambient light",
+      "where": "ld:ss5.t1",
+      "min_rate": "per run",
+      "covers": [
+        "F5"
+      ]
+    }
+  ],
+  "actuation": [
+    {
+      "id": "A1",
+      "quantity": "button hold sequence",
+      "where": "ld:ss2.t3",
+      "kind": "switch",
+      "range": "tap; hold until each level of F2",
+      "covers": [
+        "S:button_contact",
+        "F2"
+      ]
+    },
+    {
+      "id": "A2",
+      "quantity": "bulb sample",
+      "where": "ld:ss3",
+      "kind": "exchange of object",
+      "range": "5 incandescent, 5 LED samples",
+      "covers": [
+        "F1",
+        "F3"
+      ]
+    }
+  ],
+  "open": [
+    "Rated load of the dimmer (C1): from its datasheet.",
+    "Sampling rate and observation interval for Pst_LM (O2): from IEC TR 61547-1.",
+    "Flux measurement accuracy needed for the 95 % CI of QA2 (O1)."
+  ]
+}

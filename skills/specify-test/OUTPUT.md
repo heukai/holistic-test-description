@@ -1,6 +1,8 @@
 # Output: files, field mapping, checks
 
-Write the files in the user's working directory, next to the inputs. Update the two export files in place, after the user confirms; keep a copy of each as `*.bak` the first time. Use the session's labels (`F1`, `KPI1`, `S:<name>`, `K1`) in all files.
+Write the files in the user's working directory, next to the inputs. Update the two export files in place, after the user confirms; keep a copy of each as `*.bak` the first time. Use the session's labels (`F1`, `KPI1`, `S:<name>`, `CR1`, `K1`) in all files.
+
+Worked example: [`examples/`](examples/), LightDimmer TS3 completed without lab constraints, from `grill-test-case`'s LightDimmer export. Read it before writing; it is the pattern for every file below.
 
 | File | Content | Format |
 |---|---|---|
@@ -74,7 +76,7 @@ The input the DoE mapping tool needs: variability, KPIs and purpose, grounded in
 }
 ```
 
-Rules: a factor has exactly one of `levels`, `range`, `distribution` (text, e.g. `"normal(30, 5) kW"`) or `value`. A `nuisance` has a `handling`. Every `where` and every KPI variable resolves to a TS-SC object or a signal in `signals`. `provenance` is `stated_in_source`, `assumed` or `usat`; with `usat`, add `uncertainty_factor` with its id.
+Rules: a factor varied without a VA (a gap in the Test Case) has `varies_attribute` `null` and `test_case_change_request` → an entry of `test_case_change_requests` (`id`, `change`, `reason`). A signal records its `source` and `provenance` (`CONTROL-FUNCTION.md`), and an unbound signal its `reason`. A factor has exactly one of `levels`, `range`, `distribution` (text, e.g. `"normal(30, 5) kW"`) or `value`. A `nuisance` has a `handling`. Every `where` and every KPI variable resolves to a TS-SC object or a signal in `signals`, or to a result of another Test Specification, written `<TS id>: <quantity>` (a baseline from a prerequisite TS). `provenance` is `stated_in_source`, `assumed` or `usat`; with `usat`, add `uncertainty_factor` with its id.
 
 ## The Markdown summary
 

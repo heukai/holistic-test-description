@@ -77,7 +77,7 @@ For each of the TS's target measures, write a **KPI definition draft**:
 - **Expression** over grounded variables: observed signals, terminal quantities, factor values. Name each variable and where it is measured.
 - **Aggregation over time** within a run (mean, max, RMS, integral, time above a limit, settling time…), with the window.
 - **Aggregation over runs** (mean with confidence interval, quantile, worst case…).
-- **Unit** and **direction**: `higher_is_better`, `lower_is_better`, or `target` (with the target value).
+- **Unit** and **direction**: `higher_is_better`, `lower_is_better`, `target` (with the target value), or `none` for a characterization metric, which quantifies without better or worse.
 - **Quality attribute**: the QA of this metric stays on the metric. A KPI can refer to a constraint's margin (e.g. distance to the return temperature limit).
 
 Propose a standard form where one exists (IEC, EN or grid-code definitions, or the control function's own objective). A target measure that is qualitative (a user rating) or cannot yet be expressed gets **text-only** with its reason.
