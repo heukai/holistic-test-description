@@ -1,6 +1,6 @@
 {
   "format": "specify-test/factors",
-  "format_version": "0.1-draft",
+  "format_version": "0.2-draft",
   "test_description": "LightDimmer.test-description.json",
   "test_specification": "ld:TS3",
   "test_system_ref": "ld:TS3-SC-graph",
@@ -21,10 +21,12 @@
       "name": "S:button_contact",
       "direction": "in",
       "unit": "1",
-      "range": [
-        "released",
-        "pressed"
-      ],
+      "range": {
+        "names": [
+          "released",
+          "pressed"
+        ]
+      },
       "update_rate": "event (contact sampled about every 10 ms, assumed)",
       "bound_to": "ld:TS3.ss2.t3",
       "classes": [
@@ -118,7 +120,8 @@
         25,
         "minimum"
       ],
-      "provenance": "assumed"
+      "provenance": "assumed",
+      "nominal": 0
     },
     {
       "id": "F3",
@@ -219,9 +222,9 @@
     "baseline": "100 % level; undimmed baselines of TS1",
     "result_quality": {
       "confidence": 0.95,
-      "repetitions": 3,
-      "samples_per_type": 5
-    }
+      "repetitions": 3
+    },
+    "note": "5 bulb samples per type (F3)"
   },
   "test_case_change_requests": [
     {

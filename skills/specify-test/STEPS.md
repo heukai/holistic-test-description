@@ -34,7 +34,9 @@ Only when the OuI is a controller: its FuI or FuT describes how it **sets an out
 | **fixed** | held at a value during the test (parameters, configuration) | Other parameters; a fixed factor in step 3 |
 | **internal** | read and written inside the OuI only, not reachable by the test | recorded, no binding |
 
-A signal can be both test signal and observed (a setpoint that is also logged): give both classes. An output not bound to any role needs a stated reason: unused in this TS, or internal.
+A signal can be both test signal and observed (a setpoint that is also logged): give both classes. An output not bound to any role needs a stated reason: unused in this TS, or internal. When the OuI contains its own actuator (a transformer with its tap changer), bind the output to the OuI itself: it is observed if it can be read from outside, else internal.
+
+When a KPI needs signals of a controller that is **not** the OuI, bind those too, in a second table that names the role they belong to. Its behaviour is held the same in all runs.
 
 Binding table, printed every round from step 2 on:
 
@@ -55,7 +57,12 @@ The Test Case's VAs are the factor space. Turn each VA this TS varies (`varies_a
 - **Controllability**, copied from the VA.
 - **Role in the test**: **test factor** (varied on purpose), **nuisance** (uncontrollable, or controllable but not of interest), or **fixed** (held, with its value). An uncontrollable VA is fixed only by selection (one bulb sample chosen for the whole TS); then it is also an uncertainty source, because the result holds for that instance only.
 - A VA the user decides not to vary or handle in this TS is not a factor: list it under Source of uncertainty (step 8), with how it is recorded.
-- **Handling** of a nuisance: **record** (measure it and analyse with it), **block** (group runs by it), **randomise** (spread it over runs).
+- **One VA, several parameters**: when only some of them are varied, each parameter gets its own factor, test or fixed, all pointing to that VA. List the held ones under Source of uncertainty: the TS says nothing about their effect. A factor whose role changes keeps its label.
+- **Coupled parameters** that move together (rating and volume, three thresholds) are one factor whose levels are sets of values.
+- **Steps**: when the disturbance is the change itself, the levels are transitions (100 → 88.5 %), and each needs the values at which the other factors are **held during the step**.
+- **Nominal level**: name it for every test factor that is varied around a nominal case.
+- **Time profiles**: a distribution alone has no day, night or season. When the test system stores energy or follows a schedule, give the profile, what the distribution multiplies, and how often a new value is drawn.
+- **Handling** of a nuisance: **record** (measure it and analyse with it), **block** (group runs by it, e.g. identical inputs in both runs of a pair), **randomise** (spread it over runs). Block and record can apply together.
 - **Provenance**: `stated_in_source` (the Test Case or the user's source gives it), `assumed` (you or the user set it in this session), or `usat` (a screened USAT factor, with its `htd:UncertaintyFactor` id).
 
 Uncontrollable VAs become nuisance factors. A screened USAT factor that refines no VA of this TS is a candidate factor: ask whether it enters as a nuisance, and record a Test Case change request when it should be a VA.
@@ -80,6 +87,10 @@ For each of the TS's target measures, write a **KPI definition draft**:
 - **Aggregation over time** within a run (mean, max, RMS, integral, time above a limit, settling time…), with the window.
 - **Aggregation over runs** (mean with confidence interval, quantile, worst case…).
 - **Unit** and **direction**: `higher_is_better`, `lower_is_better`, `target` (with the target value), `none` for a characterization metric, which quantifies without better or worse, or `pass_fail` for a verification check that each run passes or fails. A `pass_fail` KPI has a condition as its expression (`off if Phi <= 1 % of Phi(100 %)`), unit `1`, and over runs the share of runs that must pass (`all runs pass`, or a minimum share).
+- **Verdict rules** of a `pass_fail` KPI, where they apply:
+  - *Near the limit*: when the measurement uncertainty matters, an **inconclusive zone** around the limit. An inconclusive run does not count as passed.
+  - *Not applicable*: how a run counts when the KPI is undefined in it (an operation time when the limits were never left). Report how many conditions really tested the criterion.
+  - *A limit that a correct system could fail* (the QA leaves out a delay the test system has): record a change request, judge by the QA as it stands, and mark the results it affects.
 - **Quality attribute**: the QA of this metric stays on the metric. A KPI can refer to a constraint's margin (e.g. distance to the return temperature limit).
 
 Propose a standard form where one exists (IEC, EN or grid-code definitions, or the control function's own objective). A **rating on a scale** (Likert, ordinal scores) gets a KPI definition too: the questionnaire items as the expression, one rating per item and occasion over time, and an ordinal aggregation over runs (median, IQR, counts per group), never a mean of ranks unless the user asks. Mark a target measure **text-only**, with its reason, only when no expression is possible yet (free-text answers, a measure the Test Case leaves undefined).
@@ -91,6 +102,8 @@ KPI table, printed every round from step 4 on:
 | KPI1 | TM1 Supply temperature deviation | `T_supply_meas − T_supply_set` | RMS over each 1 h window | mean, 95 % CI | K | lower_is_better | QA1: ≤ 2 K (stated) |
 | KPI2 | TM2 Return temperature | `T_return_meas` | mean over run | max over runs | °C | lower_is_better | QA2: result quality only |
 
+A figure that only says whether a run is usable (the share of steps without a solution, an energy balance error) is a **validity figure**, not a KPI: state what happens to the run or window it flags, in both runs of a pair.
+
 *Done:* every target measure has a KPI definition or is marked text-only with a reason; every KPI variable is grounded.
 
 ## 5. Design intent
@@ -101,7 +114,8 @@ State the intent; do not design the runs. The Test Design names the factors, the
 
   | PoI kind | Method family | Typical baseline |
   |---|---|---|
-  | characterization | space-filling (Latin hypercube, Sobol) or variance-based (sensitivity analysis) | nominal operating point |
+  | characterization of a behaviour or a dependency | space-filling (Latin hypercube, Sobol) or variance-based (sensitivity analysis) | nominal operating point |
+  | characterization of the effect of something (a controller, a component) | paired comparison: the same inputs with and without it | the same system without it; say what takes its place (setpoint held at …, tap locked) |
   | verification | boundary and corner cases of the specification, plus nominal | the specification's limits |
   | validation | scenario-based: use-case scenarios, including adverse ones | the current practice or a reference controller |
 
@@ -133,6 +147,6 @@ Fill every template field, after step 7. Field table, printed in this step and i
 | Source of uncertainty | `uncertainty_sources(_ref)` | nuisance factors (their VAs or uncertainty factors) and the control function's limitations |
 | Suspension / Stopping criteria | `stopping_criteria` | QA thresholds that end a run, safety limits of the SuT and of the TS-SC (constraints of step 6), the result-quality end criterion |
 
-Every factor, KPI variable and signal binding is grounded in the TS-SC (step 7). Version `1.0` (test design), status `draft` until the user settles it, then `settled`.
+Every factor, KPI variable and signal binding is grounded in the TS-SC (step 7). Version `1.0` (test design). Recommend status `draft` as long as an open question or an assumed value could still change a factor, a KPI or a limit, and `settled` only when none could; the user decides.
 
 *Done:* every field is filled, deferred with a reason, or marked not applicable.

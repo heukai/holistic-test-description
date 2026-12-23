@@ -1,0 +1,55 @@
+# Full chain tests: TC01 and MENB
+
+2026-12-23. The first tests on cases other than LightDimmer, and the first through both skills: `grill-test-case` from the published template document, then `specify-test` on its export, each step with a fresh agent. The coordinating session played the user, answered only from the published documents, and said "not known" where they are silent. It accepted most recommendations, so these runs test the skills' output more than their handling of a user who disagrees.
+
+| | TC01 | MENB |
+|---|---|---|
+| Source | `ERIGrid2/test-cases`, TC01 | `Examples/Multi-Energy-Benchmark` |
+| Subject | on-load tap changer regulating a distribution network's voltage | voltage controller acting on a heat pump in a coupled heat and power network |
+| Kind | verification, hardware, pass/fail | characterization, co-simulation, week-long profiles |
+| Control function | no document | two filled ERIGrid2 forms, and a system configuration |
+| `grill-test-case` | 3 rounds; 1 TS in the draft became 6 | 4 rounds; 1 TS became 3 |
+| `specify-test` | TS1; 2 rounds and a confirmation | TS2; 2 rounds and a confirmation |
+
+## Result
+
+All four exports convert and pass `htdo-validate` without violations. The only warnings are H12 on test-bed characterizations, which qualify no criterion by design. An independent script confirmed that links resolve, that only the completed TS changed, that factors and KPI variables are grounded, and that requirements cover every role, signal, test factor and target measure. SCM-O's rules could not run.
+
+**Against sources the agents did not see (MENB).** The benchmark publishes its own Test Specification and source code.
+- *Defects in the voltage controller's form that the agent found by tracing the pseudocode*, confirmed in the source code: the setpoint holds its last value inside the ±10 % band; the rounding is asymmetric, and nothing changes when the result is a whole number of steps; the thresholds are described the wrong way round.
+- *Values the agent proposed where its documents have none*: setpoint step 5 kW, tank discharge 2 kg/s and update step 1 min match the published specification. The minimum time between switching does not (15 min proposed, 30 min published). All were marked assumed.
+- *Coverage*: the published specification has "N/A" for uncertainty and stopping criteria and no KPI definitions; the skill's has both. The published one supplies the input time series; the skill's only describes them.
+- One week, 70 °C and Mode 2 also agree, but were in the draft the agent was given.
+
+**Worth keeping in mind for TC01:** the test needs a settable upstream voltage (88.5 to 112 %), while the planned lab experiment only switches parts of the grid. The agent kept this as an experiment-level note, so the Test Specification stayed lab-independent.
+
+## Gaps in `specify-test`, and the fixes
+
+| Gap | Seen in | Fix |
+|---|---|---|
+| `factors.json` had no form for transitions, values held during a step, coupled values, a nominal level, several locations, two handlings, an inconclusive zone, or validity rules; each agent invented its own | both | format 0.2-draft defines them (`OUTPUT.md`) |
+| Defects in control function documents were found only because the agent thought of tracing them | MENB | `CONTROL-FUNCTION.md`: check the description against itself |
+| Accepted values did not work together (no source heat for the heat pump in summer) | MENB | `TEST-SYSTEM.md`: check values together before proposing them |
+| Characterization offered only space-filling and variance-based designs | MENB | `STEPS.md` step 5: paired comparison for the effect of something |
+| Verification KPIs near the limit, or undefined in some runs | TC01 | `STEPS.md` step 4: verdict rules |
+| Up to 14 questions in one round | MENB | `SKILL.md`: number the decisions; collect the values to confirm in one table |
+| Same situation, one agent recommended `draft`, the other `settled` | both | `STEPS.md` step 8: `settled` only when no open value could change a factor, KPI or limit |
+| No data sheet: may typical values be used? | TC01 | `CONTROL-FUNCTION.md`: yes, from a named comparable product, marked assumed |
+| Signals of a controller that is not the OuI; an OuI that contains its actuator; measurement points the TC-GSC lacks; several instances of a role; a VA that is only partly varied | both | rules in `STEPS.md` and `TEST-SYSTEM.md` |
+| H12 warnings and the `.ttl` file not explained | both | `OUTPUT.md` checks |
+
+The new format was tested once: a fresh agent wrote both factor files from the readable summaries and the format section alone. It invented no keys and arrived at the same factors, KPIs and signals. The ambiguities it reported were then fixed. The other fixes have not been re-tested.
+
+## Findings on `grill-test-case` (not changed)
+
+Reported independently by both agents unless marked:
+1. Test-bed characterizations (`TS0`) trigger H12, and nothing says that this is expected, or whether a P cell counts as covering a TCR.
+2. The available `scmd:` domains are not listed. TC01 needed ICT and medium voltage; ICT was defined locally without the required parent domain.
+3. A test-bed characterization needs a figure, but figures are defined as cuts of the SuT, which a lab component never enters.
+4. A draft that holds a Test Case, a planned Test Specification and a planned Experiment Specification fits none of the three entry situations, and the planned Experiment Specification has almost no place in the export.
+5. It is unclear which fields may be asked about in round 1 when the draft is mostly filled.
+6. Nothing says what to write when the author is not known.
+7. No rule for a with / without comparison (tap active or locked): variability attribute or test parameter? (TC01)
+8. A quality attribute that spans several metrics has to be split, because the schema allows one `for_metric`. (MENB)
+9. An assumed number in `result_quality` cannot be marked as assumed. (MENB)
+10. Multiplicities have no property in the configuration file. (MENB)

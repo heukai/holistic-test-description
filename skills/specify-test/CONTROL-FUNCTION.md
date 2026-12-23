@@ -10,7 +10,17 @@ Use each source the user gives, in this order of preference. Fill each item of t
 2. **ERIGrid2 Control Function template** (`Templates/ERIGrid2_Control_Function_Template.docx` or `.pdf` in https://github.com/ERIGrid2/holistic-test-description, form v1.0). Read the tables by their title cells: *Control Function Identification*, *Functional Description*, *Limitations*, *Control Function Input* (one table per input), *Control Function Output* (one per output), *Use Cases*, *Diagrams*, and the detailed description sections (*Deterministic*, *Stochastic*, *Algorithmic Functions*). Only cell contents count.
 3. **Anything else that carries the same information**: a datasheet or manual (I/O lists, setpoint ranges, sample rates), a paper or report (the control law, its parameters, its validity domain), source code or configuration (inputs, outputs, parameter defaults, cycle time), an interface description (Modbus or IEC 61850 data points, an API), or the Test Case's own Narrative and FuI specification.
 
-Record, for each item, where it came from (`source`: file and section, page or line). Mark a value you derived rather than read (a range inferred from a data type, an update rate from a cycle time) as `assumed`. Show the structure as the first table of step 2, and list every empty, conflicting or assumed item as a question. When the user has no source at all, collect the inputs and outputs in step 2 as questions: name, unit, range, update rate, and where each is read or set.
+Record, for each item, where it came from (`source`: file and section, page or line). Mark a value you derived rather than read (a range inferred from a data type, an update rate from a cycle time) as `assumed`. Show the structure as the first table of step 2, and list every empty, conflicting or assumed item as a question. When the user has no source at all, collect the inputs and outputs in step 2 as questions: name, unit, range, update rate, and where each is read or set. To recommend values, use the public documentation of a comparable product: name it in `source`, mark the values `assumed`, and say that it is not taken to be the user's device.
+
+## Check the description against itself
+
+Control function documents often contradict themselves, and the test inherits the error. Before binding, check and turn every finding into a question or a stated correction:
+- **Trace the algorithm** by hand for a few cases: nominal, just inside and just outside each threshold, both signs, and after a disturbance has passed. Does it do what the functional description says? Does the output return, or hold its last value?
+- **Compare the parts**: text, pseudocode, diagrams, input and output tables. The same signal must have the same unit, range and sign in the forms of both controllers it connects.
+- **List every parameter** the algorithm uses, and which have no value anywhere.
+- **Compare the OuI with the baseline**: if the control law alone makes them differ most of the time (it idles at a minimum the baseline does not have), tell the user. That difference may dominate the results.
+
+State the reading under test (which source wins where they disagree) in Other parameters, and known defects that are kept in Source of uncertainty.
 
 ## Structure
 

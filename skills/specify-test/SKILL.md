@@ -59,6 +59,8 @@ Work in the same way as `grill-test-case`. Map the work as a **design tree**: ea
 
 Items the inputs already settle and that pass every check go once under *Accepted unless you object*, not as questions.
 
+**Keep a round answerable.** Number only the decisions that shape the test: what is varied, against which baseline, how a result is judged, which reading of an ambiguous source holds. Collect the values that only need confirming (settings, ratings, rates, profiles) in **one** question, as a table with a proposed value, its source and what depends on it. If more than about eight decisions are open, ask first those that others depend on, and say what follows. When the user asks for more per round, cover several steps at once: later steps are then drafts that rest on your recommended answers.
+
 After every round, print the state: the tables of the steps reached so far (`STEPS.md`), with _(draft)_ on values not yet confirmed, and the TS-SC figure whenever it changed. Then recompute the frontier.
 
 Re-open a settled item when a later answer contradicts it. For example, a test system that cannot reach a factor's range sends you back to step 3, and a missing measurement point sends you back to step 4. That loop is the skill working.
