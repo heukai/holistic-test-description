@@ -112,6 +112,7 @@ Write the design as one or a few **studies** in the terms of the DoE toolbox (`D
 
 - **Question**: the criteria and target measures it serves.
 - **Sampling strategy** (`doe_type`) and `samples`, recommended from the purpose and the factors, with the number of runs it gives.
+- **Budget**, asked in the first round of this step: the time per run, runs in parallel, total time.
 - **Baseline**: the nominal case, and what results are compared against:
 
   | PoI kind | Typical baseline |
@@ -121,7 +122,7 @@ Write the design as one or a few **studies** in the terms of the DoE toolbox (`D
   | verification | the specification's limits |
   | validation | the current practice or a reference controller |
 
-- **Result quality**, from the QAs: confidence level, repetitions per run, minimum number of scenarios or users (validation end criterion), and the accuracy a metric needs.
+- **Result quality**, from the QAs: confidence level, repetitions per run, minimum number of scenarios or users (validation end criterion), and the accuracy a metric needs. When a QA says "repeat until", settle the rule: when to stop, the most repetitions the budget allows, and what is reported if the limit is still missed.
 
 Study table, printed every round from step 5 on:
 

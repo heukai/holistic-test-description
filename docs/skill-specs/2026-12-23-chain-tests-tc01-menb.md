@@ -78,4 +78,20 @@ A fresh agent then rewrote both designs from the readable summaries, `DOE.md` an
 - **TC01:** three `OAT` studies, one per measurement source. All nine conditions that test the operation time are kept; the partial steps (94 and 106 %, half load, half generation) are not, because `OAT` has only the baseline and the two bounds.
 - **MENB:** two paired `OAT` studies. They coded the season as a factor, which lost the size and dead-band comparisons in winter and summer. `DOE.md` now says that the criteria decide the number of studies: with one pair per season (six configurations), all 24 runs of the original design are back.
 
-The ambiguities it reported were fixed. The corrected rules have not been tested again, and step 5 has not been run in an interview.
+The ambiguities it reported were fixed. Step 5 was then tested in an interview (below).
+
+## Interview on the design step (MENB TS2), with a user who disagrees
+
+2026-12-24. A fresh agent took over at step 5, with steps 1 to 4 settled and every trace of the earlier run design removed. The slope was a varied factor again. Three rounds.
+
+| Round | User | Agent |
+|---|---|---|
+| 1 | — | `OAT` pairs with and without the controller, one per season: the original design, found again, with seasons kept as separate studies. Asked whether a fixed power limit would do the same as the controller |
+| 2 | wants to know what matters most and whether the best band depends on the size; seasons as 1, 2, 3; four sizes; claims that one week is too short for 300 to 900 runs | `sobol` with corners, all three factors together; corrected the budget (about 1760 runs fit); refused the seasons as a range after trying it; showed that four levels are not possible, and reports results at the four sizes instead; asked what "best" means |
+| 3 | insists on the season range, rounded in a script | accepted, because the criteria are then answered; raised the samples from 16 to 48, gave the exact rounding rule, and named the costs |
+
+**Result:** two paired configurations with 80 runs each, 148 simulated per repetition, 10 to 11 repetitions within the budget. They run in the toolbox; run k has the same factor values in both.
+
+**One mistake:** 48 samples is not a power of two, and versions of the toolbox that round it up would have exceeded the budget. `DOE.md` gave the rule without the reason.
+
+**Fixes:** the reason for powers of two; the budget as a question of the first round; enough runs per condition; a strategy for "what matters most, and does it depend on"; a section *When the user wants it differently* (codes with rounding, three alternatives as levels, four or more values, the best setting); a warning that two factors with levels always change together; stop rules, seeds and copied runs in `factors.json`; how to pick up a session at a later step. These fixes have not been tested again.
