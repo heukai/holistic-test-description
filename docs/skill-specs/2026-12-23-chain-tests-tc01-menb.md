@@ -95,3 +95,23 @@ The ambiguities it reported were fixed. Step 5 was then tested in an interview (
 **One mistake:** 48 samples is not a power of two, and versions of the toolbox that round it up would have exceeded the budget. `DOE.md` gave the rule without the reason.
 
 **Fixes:** the reason for powers of two; the budget as a question of the first round; enough runs per condition; a strategy for "what matters most, and does it depend on"; a section *When the user wants it differently* (codes with rounding, three alternatives as levels, four or more values, the best setting); a warning that two factors with levels always change together; stop rules, seeds and copied runs in `factors.json`; how to pick up a session at a later step. These fixes have not been tested again.
+
+## Interview on the design step (TC01 TS1), with a user who disagrees
+
+2026-12-24. Set up like the MENB interview, on a hardware test with pass/fail criteria. The fixes from the MENB interview were in place. Three rounds.
+
+| Round | User | Agent |
+|---|---|---|
+| 1 | — | three questions (supply steps, load and generation steps, line loss), each with one configuration per measurement source; asked for the budget and did the sum (171 runs, 11.5 h); calculated that only 3 or 4 of 12 supply steps test the operation time |
+| 2 | one day of 7 hours; 6 samples; more tests of the operation time; no line loss at full generation, "because it only lowers the voltage"; the source as a factor 0, 1, 2 | supply steps **across** 100 %, so that every one leaves the limits; refused 6 samples; corrected the claim (the voltage rises); tried the source as a factor and refused it, because the largest steps are lost; a change request for fewer repetitions; asked what voltage the equipment can take |
+| 3 | equipment limits of 185 to 276 V; start at 97 and 103 %; every step must still leave the limits | changed only the smaller step, as allowed; wrote the files and named what is lost |
+
+**Result:** nine configurations in three paired sets, 8, 5 and 2 runs per source: 93 runs with repetitions, 6.2 h. They give these run counts in both versions of the toolbox, the runs of a set are identical, and every link in `factors.json` resolves.
+
+**Compared with the earlier design** (48 conditions, one repetition count for all): 45 conditions. The operation time is tested by 24 of them, against 9 before. The partial steps (94 and 106 %, half load, half generation) are not in it.
+
+**Weak points**
+- With local measurement, the tap ends at its last position in all (agent) or most (rough check, 5 to 7 of 8) supply steps, so they hardly test hunting, which the user had asked for. The agent said so only after writing the files, although 12 spare runs were left for it.
+- "Every step leaves the limits" rests on assumed network data. In the rough check it held for two of three assumptions about the voltage drops; in the third, one step stays just inside. The agent lists this as something to confirm in the first runs.
+
+**Fixes:** estimate how many runs really test each criterion, and report a loss before writing; equipment limits; steps across the nominal value; fewer repetitions than a QA asks for; levels only with `distribution_and_discrete` (the public toolbox drops the third value of a plain list without a warning); naming of shared entities, two VAs in one factor, conditional go-aheads and missing files of earlier steps. These fixes have not been tested again. Of the MENB fixes, the budget question, the power of two and the answer on three alternatives were used here and worked.

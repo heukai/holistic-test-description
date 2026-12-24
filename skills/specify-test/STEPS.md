@@ -112,7 +112,8 @@ Write the design as one or a few **studies** in the terms of the DoE toolbox (`D
 
 - **Question**: the criteria and target measures it serves.
 - **Sampling strategy** (`doe_type`) and `samples`, recommended from the purpose and the factors, with the number of runs it gives.
-- **Budget**, asked in the first round of this step: the time per run, runs in parallel, total time.
+- **What the runs test**: how many of them really test each criterion, under each condition (`DOE.md`).
+- **Budget**, asked in the first round of this step: the time per run, runs in parallel, total time; for hardware, also what the equipment can take.
 - **Baseline**: the nominal case, and what results are compared against:
 
   | PoI kind | Typical baseline |
@@ -132,7 +133,7 @@ Study table, printed every round from step 5 on:
 
 When the user asks for particular combinations, find the strategy or the split into studies that gives them. What the toolbox cannot express is an open point, not a run list.
 
-*Done:* every test factor is varied in at least one study, or its alternatives are studies of their own; every criterion gets a result for each condition it asks for; every study has a strategy that accepts its factor forms, and the baseline and result quality are stated.
+*Done:* every test factor is varied in at least one study, or its alternatives are studies of their own; every criterion gets a result for each condition it asks for, from runs that really test it, or the user has accepted the gap; every study has a strategy that accepts its factor forms, and the baseline and result quality are stated.
 
 ## 8. Complete the Test Specification
 

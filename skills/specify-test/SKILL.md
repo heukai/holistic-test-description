@@ -46,7 +46,7 @@ In round 1, ask whether to account for lab constraints, unless the user has alre
 
 ## Rounds
 
-Work in the same way as `grill-test-case`. Map the work as a **design tree**: each item hangs off the items it depends on. The **frontier** is every open item and every failed check whose prerequisites are settled. Ask the whole frontier in one round, number each question, and give your recommended answer, drawn from the test description, the control function and what the user has said. Then wait.
+Work in the same way as `grill-test-case`. Map the work as a **design tree**: each item hangs off the items it depends on. The **frontier** is every open item and every failed check whose prerequisites are settled. Ask the whole frontier in one round, number each question (counting on from the round before), and give your recommended answer, drawn from the test description, the control function and what the user has said. Then wait.
 
 ```
 ❓ **Q1** - **<step or TS field>: <question title>**: <question body; offer concrete options where they help>
@@ -62,7 +62,7 @@ Items the inputs already settle and that pass every check go once under *Accepte
 
 **Keep a round answerable.** Number only the decisions that shape the test: what is varied, against which baseline, how a result is judged, which reading of an ambiguous source holds. Collect the values that only need confirming (settings, ratings, rates, profiles) in **one** question, as a table with a proposed value, its source and what depends on it. If more than about eight decisions are open, ask first those that others depend on, and say what follows. When the user asks for more per round, cover several steps at once: later steps are then drafts that rest on your recommended answers.
 
-**Picking up a session** at a later step: read the notes and files, take settled steps as settled, and print only the tables that this step changes. When the user wants a single step, write that step's files after they confirm, and run the checks of `OUTPUT.md` that concern them.
+**Picking up a session** at a later step: read the notes and files, take settled steps as settled, and print only the tables that this step changes. When the user wants a single step, write that step's files after they confirm, and run the checks of `OUTPUT.md` that concern them. If a file of an earlier step is missing, go on and list it as still to do. A go-ahead with a condition ("if it fits in the day, write the files") counts as confirmation when the condition holds and nothing else changed; a new gap in what a criterion tests is a change, so ask.
 
 After every round, print the state: the tables of the steps reached so far (`STEPS.md`), with _(draft)_ on values not yet confirmed, and the TS-SC figure whenever it changed. Then recompute the frontier.
 

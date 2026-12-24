@@ -10,15 +10,17 @@ One configuration file is one **study**: one question, one strategy, one set of 
 |---|---|---|
 | range | `[min, max]` | a quantity between two bounds; with `extreme_points` and `OAT`, the two bounds are the levels |
 | distribution | `{"type": "norm", "mean": m, "stdvs": s}` | a normally distributed input that the test **sets** (a simulation input) |
-| levels | `{"type": "discrete", "set": [a, b, c]}` | exactly three whole numbers, and exactly one such factor per study: two are accepted without a warning, but always change together |
+| levels | `{"type": "discrete", "set": [a, b, c]}` | only with `distribution_and_discrete`: exactly three whole numbers, and exactly one such factor per study: two are accepted without a warning, but always change together |
 
 - Write bounds with a decimal point (`[20.0, 100.0]`): `extreme_points` fails on whole-number bounds.
+- A plain list of three values (`[0.0, 1.0, 2.0]`) is not a factor form: the public toolbox takes the first two as min and max and never runs the third, without a warning.
 - Fractional levels are cut to whole numbers without a warning. Change the unit (75, 100, 125 % instead of 0.75, 1.0, 1.25).
 - Only **numbers** can vary. An on/off setting is `[0.0, 1.0]` with `extreme_points`. Named alternatives (bulb types, measurement sources, seasons) are separate studies. Do not propose them as codes in a range: the numbers have no order, and most strategies sample between them. See *When the user wants it differently*.
 - **Three levels of a quantity**, fractions included, also come from `OAT`: the baseline, min and max.
 - **Parameters that move together** are one factor: a `scale` or size parameter that sets them all, explained in `factors.json`.
 - **A step during the run** is an entity with `initial`, `final` and `time`; vary `final`. For the steps back, vary `initial` as well. A step of a TS-SC object is an entity of its own, `ssN_<name>_step`.
-- **Disturbances of one kind in two directions** can share a factor (net load: consumption positive, generation negative), if the Test Case judges them alike.
+- **A step across the nominal value** (from 97 % to 110.5 %, and from 103 % to 89.5 %): with `initial` and `final` as ranges, the corners include steps that stay on one side. Vary `initial` and the distance of the end value on the other side (`end_deviation_perc`), and give the end value under `sets` in `factors.json`.
+- **Disturbances of one kind in two directions** can share a factor (net load: consumption positive, generation negative), if the Test Case judges them alike. The entity that sets several objects is named after them (`ss4_ss5_net_load`).
 - A **time profile** is an entity with a reference to its data and a `scale`; vary the `scale`.
 - A nuisance that is only **recorded** is not in the configuration. It is in `factors.json`.
 
@@ -47,7 +49,13 @@ For `sobol` and `sobol_indices`, N is always a power of two: versions of the too
 
 **Enough runs.** A quadratic meta-model has (k + 1)(k + 2) / 2 coefficients: 3, 6 or 10 for one, two or three factors. Plan at least twice as many runs, counted **per condition** when the results are fitted separately (per season, per type).
 
+**Do the runs test the criterion?** A run can pass without testing anything: the limits are never left, the actuator is already at its end position, the effect is smaller than the measurement uncertainty. Estimate this for the runs of each study, with a rough calculation or the user's knowledge, and say which assumptions it rests on. Report per study and condition how many runs test each criterion. When there are few, change the ranges, the start values or the operating point before adding runs. When a change to serve one criterion stops testing another, say so **before** writing the files, and offer the spare budget for it.
+
+**Can the equipment take it?** For a hardware test, compare the extremes that the test objects see during the run (not only the settled values) with what they and their protection allow. Ask for these limits when they are not known.
+
 **Budget.** Before recommending, know the time per run (warm-up included), the runs in parallel and the total time. Compute what fits, repetitions included, and check a budget the user states. Runs that are identical, because a factor has no effect in the reference, are simulated once and copied.
+
+**Fewer repetitions than a QA asks for.** When the budget is too small, offer both ways: fewer conditions with all repetitions, or fewer repetitions where the result is not critical. The second needs a Test Case change request, and until it is accepted the results of those studies are marked as below the required result quality.
 
 Recommend a strategy with its number of runs and one alternative, and say what each cannot show; the user decides.
 
@@ -110,7 +118,7 @@ Repetitions, run order and blocks, units, limits and verdict rules, nuisance fac
 - **`variations_dict`** has the same entities and parameters; each varied parameter also has a baseline value inside its range.
 - **Two levels only**: entity, then parameter. A baseline value may be text (a profile's file or data set, a season's name); a varied one is a number.
 - **`target_metrics`** has one number per run for each name, ending in its unit. A KPI per consumer or line has a name for each (`voltage_min_ss3a_pu`), or one for the worst case if that is how it is judged. For a `pass_fail` KPI, take the quantity that is compared with the limit (`settled_voltage_deviation_perc`), because pass or fail cannot be analysed. Text-only target measures are left out.
-- **`basic_conf`**: `end` and `step_size` in seconds: the duration of a run, warm-up included, and the temporal resolution. Leave them out when runs have no fixed duration. A warm-up that is not evaluated is `evaluation_start` in seconds.
+- **`basic_conf`**: `end` and `step_size` in seconds: the duration of a run, warm-up included, and the temporal resolution. Leave them out when runs have no fixed duration. A part at the start that is not evaluated (a warm-up, or the recording before a disturbance) is `evaluation_start` in seconds.
 - **Random inputs that a simulation draws itself** (an hourly profile with noise) are an entity with their parameters (`mean`, `stdvs`, `interval_s`, `random_seed`), not a factor of the study.
 - `samples`, `add_extreme_points` and `seed` only for the strategies that use them; `OAT` and `extreme_points` use none.
 - Ranges are what the TS needs. Clipping them to a facility's limits, and the real parameter names of a simulator, come with the Experiment Specification.
