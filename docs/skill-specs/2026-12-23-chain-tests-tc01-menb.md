@@ -139,3 +139,26 @@ Both runs corrected the wrong claims (6 samples, the line loss, the source as 0,
 **Weak points:** only 12 minutes are left in the lab day, and the loads and the generator come within 3 to 4 V of their limits.
 
 **Fixes:** the margin compared with the uncertainty, the start procedure, stopping a run, the first `sobol` point, steps given by size and midpoint, and different numbers of repetitions within a study. These are small additions and have not been tested again.
+
+## The MENB interview again, with the fixes (MENB TS2)
+
+2026-12-25. A new agent, the same files and request, and the same user: rejects one-at-a-time, wants the season as a number and four sizes, has the budget wrong, insists on rounding the season in a script. Three rounds. The section *When the user wants it differently* came from the first MENB interview, so this run tests whether that guidance works, not whether an agent finds it alone.
+
+| | First interview | With the fixes |
+|---|---|---|
+| Do the runs test the criteria? | not asked | table per criterion and season, from round 1 |
+| Slope of the controller | varied in the three season weeks | found to have almost no effect there; a summer week with 25 % of the demand added, where it can show |
+| Self-consumption and export (TCR1a, TCR1b) | season weeks only | the season weeks have almost no PV surplus; tested in the added week |
+| `sobol` samples | 48 (not a power of two) | 16 per condition offered, 64 written for the season version |
+| Budget | corrected in round 2 | asked in round 1, corrected in round 2, warm-up included |
+| Four sizes | read from the meta-model | the script sets each run to the nearest of the four sizes |
+| Result | 2 configurations, 80 runs each | 4 configurations: 80 and 80, 24 and 24 runs |
+| Repetitions | 10 to 11 | 10, and up to 26 in the added week; at most 1648 runs, 157 of 168 h |
+
+**Checked:** the run counts in both versions of the toolbox, equal points within each pair, all links, the runs per season after rounding (23, 32, 25), and the lack of corner points in the transition season, which the agent had named as a cost.
+
+**Independent rough estimate** of the PV surplus, for three assumed levels of midday demand: self-consumption is 97 to 100 % in all season weeks, with the heat pump at rated or at minimum power. The slope would move the setpoint by at least one step in at most 0.6 % of the hours, against 3 to 4 % in the added week. This supports the agent's finding. The real load profile is not in the notes.
+
+**Weak points:** several QA3 limits (voltage spread, line loading) are expected to be missed in the season weeks with 10 repetitions; the agent wrote a change request for the cap (CR4). The season version costs 80 runs more than one study per season and has no corner points in the transition season; the user chose it knowing this.
+
+**Fixes:** snapping to the nearest allowed value; a safe rounding rule (`sobol` gives values of exactly 2.5); counting runs per alternative after rounding; the nominal case is not among the `sobol` points; an added study where the effect can show; change requests for a VA that does not allow what the study does; different seeds for independent inputs. Not tested again.
