@@ -10,7 +10,7 @@ One configuration file is one **study**: one question, one strategy, one set of 
 |---|---|---|
 | range | `[min, max]` | a quantity between two bounds; with `extreme_points` and `OAT`, the two bounds are the levels |
 | distribution | `{"type": "norm", "mean": m, "stdvs": s}` | a normally distributed input that the test **sets** (a simulation input) |
-| levels | `{"type": "discrete", "set": [a, b, c]}` | only with `distribution_and_discrete`: exactly three whole numbers, and exactly one such factor per study: two are accepted without a warning, but always change together |
+| levels | `{"type": "discrete", "set": [a, b, c]}` | only with `distribution_and_discrete`: exactly three whole numbers, and exactly one such factor per study: two are accepted without a warning, but always change together. The other strategies stop with an error (`KeyError`) |
 
 - Write bounds with a decimal point (`[20.0, 100.0]`): `extreme_points` fails on whole-number bounds.
 - A plain list of three values (`[0.0, 1.0, 2.0]`) is not a factor form: the public toolbox takes the first two as min and max and never runs the third, without a warning.
@@ -19,8 +19,8 @@ One configuration file is one **study**: one question, one strategy, one set of 
 - **Three levels of a quantity**, fractions included, also come from `OAT`: the baseline, min and max.
 - **Parameters that move together** are one factor: a `scale` or size parameter that sets them all, explained in `factors.json`.
 - **A step during the run** is an entity with `initial`, `final` and `time`; vary `final`. For the steps back, vary `initial` as well. A step of a TS-SC object is an entity of its own, `ssN_<name>_step`.
-- **A step across the nominal value** (from 97 % to 110.5 %, and from 103 % to 89.5 %): with `initial` and `final` as ranges, the corners include steps that stay on one side. Vary `initial` and the distance of the end value on the other side (`end_deviation_perc`), and give the end value under `sets` in `factors.json`.
-- **Disturbances of one kind in two directions** can share a factor (net load: consumption positive, generation negative), if the Test Case judges them alike. The entity that sets several objects is named after them (`ss4_ss5_net_load`).
+- **A step across the nominal value** (an inlet temperature from 18 to 26 °C, and from 22 to 14 °C, around 20 °C): with `initial` and `final` as ranges, the corners include steps that stay on one side. Vary `initial` and the distance of the end value on the other side (`end_deviation_k`), and give the end value under `sets` in `factors.json`. Or vary a signed `step_k` and its midpoint `mid_degc`: equal steps in both directions.
+- **Disturbances of one kind in two directions** can share a factor (net load: consumption positive, generation negative), if the Test Case judges them alike. The entity that sets several objects is named after them (`ss3_ss6_setpoints`).
 - A **time profile** is an entity with a reference to its data and a `scale`; vary the `scale`.
 - A nuisance that is only **recorded** is not in the configuration. It is in `factors.json`.
 
@@ -36,7 +36,7 @@ One configuration file is one **study**: one question, one strategy, one set of 
 | `fast` | variance-based design | N k, N > 64 | range, distribution | FAST | the same, with many factors |
 | `distribution_and_discrete` | the sampled points, once per level | 3 N | one factor with levels, the others range or distribution | none in the toolbox | three settings compared under the same uncertain inputs |
 
-For `sobol` and `sobol_indices`, N is always a power of two: versions of the toolbox differ, and some round other numbers up, which changes the number of runs and the budget. Start from the purpose:
+For `sobol` and `sobol_indices`, N is always a power of two: versions of the toolbox differ, and some round other numbers up, which changes the number of runs and the budget. Another number that runs without an error here is no proof. The first `sobol` point is the middle of all ranges: for a range from −x to +x that is a run without a change, so say whether it is run, or copied from an undisturbed one. Start from the purpose:
 
 | Purpose | Usual strategy |
 |---|---|
@@ -49,9 +49,11 @@ For `sobol` and `sobol_indices`, N is always a power of two: versions of the too
 
 **Enough runs.** A quadratic meta-model has (k + 1)(k + 2) / 2 coefficients: 3, 6 or 10 for one, two or three factors. Plan at least twice as many runs, counted **per condition** when the results are fitted separately (per season, per type).
 
-**Do the runs test the criterion?** A run can pass without testing anything: the limits are never left, the actuator is already at its end position, the effect is smaller than the measurement uncertainty. Estimate this for the runs of each study, with a rough calculation or the user's knowledge, and say which assumptions it rests on. Report per study and condition how many runs test each criterion. When there are few, change the ranges, the start values or the operating point before adding runs. When a change to serve one criterion stops testing another, say so **before** writing the files, and offer the spare budget for it.
+**Do the runs test the criterion?** A run can pass without testing anything: the limits are never left, the actuator is already at its end position, the effect is smaller than the measurement uncertainty. Estimate this for the runs of each study, with a rough calculation or the user's knowledge, and say which assumptions it rests on. Compare the margin with the measurement uncertainty and the tolerance of the set values: a limit left by less than these is not reliably left. Report per study and condition how many runs test each criterion. When there are few, change the ranges, the start values or the operating point before adding runs. When a change to serve one criterion stops testing another, say so **before** writing the files, and offer the spare budget for it.
 
-**Can the equipment take it?** For a hardware test, compare the extremes that the test objects see during the run (not only the settled values) with what they and their protection allow. Ask for these limits when they are not known.
+**Can the equipment take it?** For a hardware test, compare the extremes that the test objects see during the run (not only the settled values) with what they and their protection allow. Ask for these limits when they are not known, and settle when a run is stopped to stay inside them.
+
+**How is the start state reached?** With a dead band, hysteresis or storage, the same settings can settle in different states. Then give a start procedure, and check the state before the disturbance.
 
 **Budget.** Before recommending, know the time per run (warm-up included), the runs in parallel and the total time. Compute what fits, repetitions included, and check a budget the user states. Runs that are identical, because a factor has no effect in the reference, are simulated once and copied.
 
@@ -63,7 +65,7 @@ Recommend a strategy with its number of runs and one alternative, and say what e
 
 Split a TS into studies when the factors cannot be combined, need different strategies, start from different operating points, or answer different questions.
 
-**The criteria decide the number of studies, not the wish for few.** When a criterion or QA asks for a result under each of several conditions (per season, per bulb type, per measurement source), the study is written once per condition, with the same factors. Before leaving a combination out, name the criterion that loses by it and let the user decide. Name each after its question (`supply-steps`, `led`).
+**The criteria decide the number of studies, not the wish for few.** When a criterion or QA asks for a result under each of several conditions (per season, per bulb type, per measurement source), the study is written once per condition, with the same factors. Before leaving a combination out, name the criterion that loses by it and let the user decide. Name each after its question (`supply-steps`, `led`). When the user finds the files too many: the files of a paired set are one design, to be reviewed once, and differ only in the named parameter.
 
 **Paired studies** (two or more) compare alternatives on the same points: identical `variations_dict`, `doe_type`, `samples` and `seed`, and only `entities_parameters` differs (controller enabled or not, bulb type). Run *n* of one then has the same factor values as run *n* of the other. Name the pair in `factors.json`. The same random inputs in both runs of a pair are a `random_seed` in the baseline. With `OAT`, one of the pair may vary additional factors (settings that only exist when the controller is enabled): put the shared factors first, and their runs still correspond. With a random strategy (`LHS`, `sobol_indices`, `fast`, `distribution_and_discrete`), equal points need the `seed`, which the public toolbox ignores: say so, and prefer `sobol`, `extreme_points` or `OAT` for pairs.
 

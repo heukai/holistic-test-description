@@ -115,3 +115,27 @@ The ambiguities it reported were fixed. Step 5 was then tested in an interview (
 - "Every step leaves the limits" rests on assumed network data. In the rough check it held for two of three assumptions about the voltage drops; in the third, one step stays just inside. The agent lists this as something to confirm in the first runs.
 
 **Fixes:** estimate how many runs really test each criterion, and report a loss before writing; equipment limits; steps across the nominal value; fewer repetitions than a QA asks for; levels only with `distribution_and_discrete` (the public toolbox drops the third value of a plain list without a warning); naming of shared entities, two VAs in one factor, conditional go-aheads and missing files of earlier steps. These fixes have not been tested again. Of the MENB fixes, the budget question, the power of two and the answer on three alternatives were used here and worked.
+
+## The same interview again, with the fixes (TC01 TS1)
+
+2026-12-25. A new agent, the same files and request, and a user with the same constraints and the same wrong claims. Before the run, the examples that the fixes had taken from TC01 were replaced by neutral ones, so the skill did not contain the answer. Three rounds.
+
+| | First interview | With the fixes |
+|---|---|---|
+| How many runs test each criterion | for the operation time only | table per criterion, study and source, from round 1 |
+| Tap at its end position hides hunting | found; the loss with local measurement was reported after writing | found in round 1; every version designed for it |
+| Steps in between | dropped | 3 per source |
+| Equipment limits | asked in round 2 | asked in round 1; a rule for stopping a run added |
+| Supply steps that leave the limits *(calculated)* | 8 of 8, by at least 0.9 % | 8 of 8, by at least 1.5 % (the user asked for 1 %) |
+| Supply steps with room to overshoot, local measurement *(calculated)* | 0 of 8 | 4 of 8 (counted before the last change of the step), plus the 3 in between |
+| Runs, lab time | 93, 6.2 h | 102, 6.8 h |
+
+Both runs corrected the wrong claims (6 samples, the line loss, the source as 0, 1, 2) and found the same main idea, supply steps across the nominal value. The skill now describes such steps, so the second agent did not find that part unaided.
+
+**Result:** nine configurations with 12, 5 and 2 points per source. They give the same runs in both versions of the toolbox, the runs of a set are identical, and every link in `factors.json` resolves.
+
+**Independent rough check** with three assumptions about the voltage drops: all 8 extreme steps leave the limits in each, but once by only 0.5 %, and once the highest voltage is 277 V, just above the equipment's 276 V. 5 of 8 have room to overshoot with local measurement. The agent lists the check on the real transformer as open, and a start position of the tap that would exceed the equipment's lower limit.
+
+**Weak points:** only 12 minutes are left in the lab day, and the loads and the generator come within 3 to 4 V of their limits.
+
+**Fixes:** the margin compared with the uncertainty, the start procedure, stopping a run, the first `sobol` point, steps given by size and midpoint, and different numbers of repetitions within a study. These are small additions and have not been tested again.
