@@ -1,14 +1,14 @@
 # Proposal: evaluation in the HTD template and guideline
 
-Status: **draft for review**. Nothing in `Templates/` or `Guidelines/` has been changed. Basis: Holistic Test Description Template v2.1 (`Templates/ERIGrid_Test_Description_Template`), Guideline v2.0 with uncertainty, both of 16 May 2025, and the Extended Guideline for Qualification Strategy of 29 May 2019. Text marked **new** is added; everything else keeps its present wording.
+Status: **draft 2, for review**. Draft 2 takes up the owner's correction that the test design is the whole test method, protocol and evaluation included (section 3). Nothing in `Templates/` or `Guidelines/` has been changed. Basis: Holistic Test Description Template v2.1 (`Templates/ERIGrid_Test_Description_Template`), Guideline v2.0 with uncertainty, both of 16 May 2025, and the Extended Guideline for Qualification Strategy of 29 May 2019. Text marked **new** is added; everything else keeps its present wording.
 
 ## Idea
 
 The chain PoI → test criteria → target metrics → quality attributes already frames the evaluation. The proposal completes these sections instead of adding a separate evaluation document. Four principles:
 
 1. **Follow the existing chain, backwards.** Measured data give a value per run; the runs give a result per metric; the results decide a criterion; the criteria answer a PoI.
-2. **Split by level.** The Test Case says what decides each criterion. The Qualification Strategy says how the criteria answer each PoI. The Test Specification says how each result is calculated.
-3. **Evaluation before runs.** The evaluation is drafted before the test design, because it determines which runs are needed. It is fixed before the first run.
+2. **Split by level.** The Test Case says what decides each criterion. The Qualification Strategy says how the criteria answer each PoI. The Test Specification says how each result is obtained, as part of its test design.
+3. **One test design.** The test design is the method of the test: what happens during a run, what it means for the evaluation, and which runs are done. Protocol and evaluation are designed together. The number and combination of runs follow from them, and all is fixed before the first run.
 4. **The claim follows the kind of PoI.** Verification ends in a verdict, characterization in numbers with their uncertainty, validation in a judgement by a named person or group.
 
 ## 1. Test Case
@@ -58,22 +58,44 @@ The present Table 2 (Experiment Specifications) becomes Table 3.
 
 ## 3. Test Specification
 
+**Test Design is the encompassing field.** It defines the test method. A method that follows a standard often brings its evaluation with it, and an event in a protocol has no purpose without its meaning for the evaluation. So the two are not separated, and "decision criteria" stay here.
+
 | Field | Present guideline text | Proposed addition |
 |---|---|---|
-| Target measures | Specification of the target metrics that will be derived from measured parameters in order to evaluate the test objectives. Which variables will be quantified by the test? (formula and explanation) | **new:** For each target measure, complete the evaluation table below. |
-| Test Design | The choice of mapping between required testing target and factors, and available test parameters: motive, test sequence, decision criteria and controlled parameters. […] | **new:** Explain how the design provides the results that the evaluation table needs: factors, sampling strategy, and how many runs test each criterion. *Decision criteria move to Target measures.* |
-| Suspension criteria / Stopping criteria | Under which conditions are the test results not valid or the test is interrupted | **new:** Distinguish (a) when a run is invalid or interrupted, and (b) when enough runs have been done: the quality attribute is reached, or the budget is used. |
+| Target measures | Specification of the target metrics that will be derived from measured parameters in order to evaluate the test objectives. Which variables will be quantified by the test? (formula and explanation) | *unchanged:* **what** is quantified. How it is evaluated is in the Test Design |
+| Test Design | The choice of mapping between required testing target and factors, and available test parameters: motive, test sequence, decision criteria and controlled parameters. Textual or graphical description of the sequence of steps carried out during the test including parameter ranges and variation of input parameter. | **new:** Describe the test method in four parts: *method, test protocol, evaluation, variation and runs* (below) |
+| Evolution of system state and test signals | Quantitative characterization of the temporal evolution of test events and evolution of the relevant test parameters […] | **new:** Gives the times and values of the events that the test protocol names |
+| Suspension criteria / Stopping criteria | Under which conditions are the test results not valid or the test is interrupted | **new:** Distinguish (a) when a run is invalid or interrupted, and (b) when enough runs have been done: the quality attribute is reached, or the budget is used |
 
-*Evaluation table (in Target measures)*
+### The four parts of the Test Design
+
+They are sub-headings, not new fields. A short test can cover all four in one paragraph. A flowchart is welcome where the course of the test branches.
+
+**a) Method.** The idea of the test in one or two sentences. If it follows a standard, name the standard and the clause. Its protocol and evaluation then apply, and only deviations and what it leaves open are described.
+
+**b) Test protocol.** The sequence of events in one run. Each event has a short label, and **says what it means for the evaluation**:
+
+| Event | What happens | Meaning for the evaluation |
+|---|---|---|
+| `start` | system settled at the nominal value | reference value; the run is valid only if it is steady |
+| `step up` | the input rises in one step | response time and overshoot are taken from here |
+| `ramp` | the input rises slowly to its maximum | tracking error, over the whole ramp |
+| `step back` | the input returns to its original value | shows whether the system returns to its reference |
+
+An event that means nothing for the evaluation is either a preparation (say so) or not needed. A metric without an event or phase cannot be evaluated.
+
+**c) Evaluation.** For each target measure:
 
 | Entry | Question it answers |
 |---|---|
-| Value per run | Formula from measured parameters, and the part of the run it covers |
+| Value per run | Formula, and the phase it covers, from one event to another |
 | Runs used | Which runs count: valid ones, and only those that test the criterion |
 | Result over runs | The named analysis method (e.g. mean of paired differences, worst case, regression), or pseudocode when no established method fits |
 | Scope | The conditions for which a separate result is stated |
 | Uncertainty | How it is quantified, and the quality required (QA) |
 | Decision | The rule from result to outcome |
+
+**d) Variation and runs.** Which factors vary between runs, their ranges, the sampling strategy, and how many runs test each criterion. This follows from b) and c).
 
 **Outcomes:** *pass*, *fail*, *inconclusive*, *characterized* or *not evaluated*. A validation reports pass, fail or inconclusive as judged by the named person or group, with their reasons.
 
@@ -85,6 +107,10 @@ for each condition c in scope:
         d[r] = metric(with controller, c, r) - metric(without controller, c, r)
     report mean(d) and its 95 % confidence interval
 ```
+
+### Free text or formal protocol
+
+Both are valid, and the four parts are the same. For the formal version, a format with two tables is in preparation for HTD-O 0.3: **labels** (when: a time, a condition, or a delay after another label, with a tolerance) and **changes** (label, object and quantity, kind of change, value, duration). It covers what happens and when. The *meaning for the evaluation* and the phases in part c) refer to the same labels, so no time is written twice.
 
 ## 4. Experiment Specification
 
@@ -100,10 +126,10 @@ So the Test Specification states the quality required and may *plan* a number of
 Addition to the step-by-step approach of the guideline, after step 3 (test criteria):
 
 > 1. Draft the evaluation strategy per PoI with the Qualification Strategy.
-> 2. Per Test Specification, draft the evaluation table: scope, result over runs, decision.
-> 3. Choose factors and sampling strategy so that they deliver these results with the required quality.
+> 2. Per Test Specification, draft the test design: the method, then protocol and evaluation together.
+> 3. Choose the variation and the runs so that they deliver these results with the required quality.
 > 4. Check back: do the planned runs test each criterion, with enough uncertainty margin? If not, change the design, or narrow the claim.
-> 5. Fix the evaluation before the first run.
+> 5. Fix the test design, evaluation included, before the first run.
 
 **Iterative designs.** Some strategies choose the next runs from the results so far, for example with a model that shows where a further run reduces the uncertainty most. The same entries prepare for them: *result over runs* says what is estimated, *uncertainty* says how well, and *stopping criteria* say when to end. In addition, the Test Design then states the model, the rule for choosing the next runs, and the largest number of runs. What is fixed before the first run is this rule, not the list of runs.
 
@@ -119,7 +145,21 @@ From the public example. Entries in *italics* are not in it today; they show wha
 | PoI2 Characterize dimming across bulbs | TCR1b ← TS1 && TS3; TCR2 ← TS3 | *none: both are reported side by side* | range and flicker per bulb type, *for the tested samples and supply voltages* | *report with the uncertainty reached* |
 | PoI3 Validate comfortable operation | TCR3 ← TS4 | *single criterion* | the product engineer's judgement, *with reasons* | *more users* |
 
-**Evaluation table, TS3, relative dimming range (TM2)**
+**Test design, TS2, level memory (TCR1a)**
+
+*Method:* functional test with instruments; no standard applies. *One run:*
+
+| Event | What happens | Meaning for the evaluation |
+|---|---|---|
+| *`set level`* | *dimmer on, dimmed to the level under test, light steady* | *brightness before switch-off: the reference of this run* |
+| *`off`* | *single tap* | *the light must go out; a run where it stays on fails* |
+| *`on`* | *single tap, after a pause* | *restored brightness, taken once the light is steady* |
+
+*Evaluation:* restored brightness within ±5 % of the level before switch-off (QA1, assumed); *every run must pass. Variation: level, length of the pause, bulb type.*
+
+The last column shows what the protocol has to contain: without a steady phase before `off`, there is no reference to compare with.
+
+**Evaluation, TS3, relative dimming range (TM2)**
 
 | Entry | |
 |---|---|
@@ -141,15 +181,19 @@ The *italic* entries are real questions for this example. Whether repetitions co
 | several metrics for one criterion | no place |
 | criteria → PoI, conclusion and limits | only in the text of the Qualification Strategy |
 | comparison, scope, result over runs, decision | only in the text of `test_design` |
+| test protocol | `state_evolution`, as text; structured events are planned for 0.3 |
+| meaning of an event for the evaluation | no place, and not in the planned event format |
 
-The skills would follow the agreed wording: the evaluation strategy in `grill-test-case`, the evaluation table in `specify-test` before the test design. `grill-test-case` cites the older template file (`ERIGrid2_Test_Description_Template.docx`), which lacks the v2.1 fields for uncertainty analysis and data sets, and should move to v2.1.
+The skills would follow the agreed wording: the evaluation strategy in `grill-test-case`, the four parts of the test design in `specify-test`, with protocol and evaluation settled together before the runs. `grill-test-case` cites the older template file (`ERIGrid2_Test_Description_Template.docx`), which lacks the v2.1 fields for uncertainty analysis and data sets, and should move to v2.1.
 
-## 8. Decisions needed
+## 8. Decisions
 
-| # | Question | Recommendation |
+| # | Question | Status |
 |---|---|---|
-| E1 | Evaluation strategy: a sub-heading with its own table, or more columns in Table 1? | Sub-heading. Table 1 has a row per test; the evaluation needs a row per PoI |
-| E2 | Evaluation table: inside *Target measures*, or a new field? | Inside. The guideline already asks for "formula and explanation" there |
-| E3 | Move "decision criteria" from *Test Design* to *Target measures*? | Yes, so that the decision comes before the design |
-| E4 | Smallest difference that matters, for characterization | Optional; the guideline asks for it, no one has to give it |
-| E5 | Is *inconclusive* an official outcome of a verification? | Yes. Otherwise a result near the limit is forced into pass or fail |
+| E1 | Evaluation strategy as a sub-heading with its own table | agreed |
+| E2 | Evaluation of each measure without a new field | agreed; moved from *Target measures* to *Test Design*, as a consequence of E3 |
+| E3 | Move "decision criteria" out of *Test Design* | **rejected**: the test design is the whole method, evaluation included |
+| E4 | Smallest difference that matters is optional | agreed |
+| E5 | *Inconclusive* is an official outcome | agreed |
+| E6 | Does the test protocol need a field of its own? | **open.** Recommendation: no, a sub-heading of *Test Design*. *Evolution of system state and test signals* keeps the times and values |
+| E7 | Should the event format get a place for the meaning of an event? | **open.** Recommendation: yes, an optional text on the label, and phases in the evaluation that run from label to label |
