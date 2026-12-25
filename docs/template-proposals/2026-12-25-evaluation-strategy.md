@@ -1,6 +1,6 @@
 # Proposal: evaluation in the HTD template and guideline
 
-Status: **draft 2, for review**. Draft 2 takes up the owner's correction that the test design is the whole test method, protocol and evaluation included (section 3). Nothing in `Templates/` or `Guidelines/` has been changed. Basis: Holistic Test Description Template v2.1 (`Templates/ERIGrid_Test_Description_Template`), Guideline v2.0 with uncertainty, both of 16 May 2025, and the Extended Guideline for Qualification Strategy of 29 May 2019. Text marked **new** is added; everything else keeps its present wording.
+Status: **draft 3, for review**. Draft 2 takes up the owner's correction that the test design is the whole test method, protocol and evaluation included (section 3). Nothing in `Templates/` or `Guidelines/` has been changed. Basis: Holistic Test Description Template v2.1 (`Templates/ERIGrid_Test_Description_Template`), Guideline v2.0 with uncertainty, both of 16 May 2025, and the Extended Guideline for Qualification Strategy of 29 May 2019. Text marked **new** is added; everything else keeps its present wording.
 
 ## Idea
 
@@ -73,7 +73,7 @@ They are sub-headings, not new fields. A short test can cover all four in one pa
 
 **a) Method.** The idea of the test in one or two sentences. If it follows a standard, name the standard and the clause. Its protocol and evaluation then apply, and only deviations and what it leaves open are described.
 
-**b) Test protocol.** The sequence of events in one run. Each event has a short label, and **says what it means for the evaluation**:
+**b) Test protocol.** The course of one run, in events, in time, or both (see *Events and time* below). Each event has a short label, and **says what it means for the evaluation**. For a test driven by events:
 
 | Event | What happens | Meaning for the evaluation |
 |---|---|---|
@@ -82,7 +82,15 @@ They are sub-headings, not new fields. A short test can cover all four in one pa
 | `ramp` | the input rises slowly to its maximum | tracking error, over the whole ramp |
 | `step back` | the input returns to its original value | shows whether the system returns to its reference |
 
-An event that means nothing for the evaluation is either a preparation (say so) or not needed. A metric without an event or phase cannot be evaluated.
+A test need not consist of steps. A run can follow environmental data and give one value for the whole period, repeated for different parameter values. Its events are few, but they still decide the result:
+
+| Event | What happens | Meaning for the evaluation |
+|---|---|---|
+| `start` | initial state set; the inputs begin to follow the weather and demand data | not evaluated yet: the initial state still has an influence |
+| `evaluation start` | the influence of the initial state has faded | the evaluated period begins |
+| `end` | the data set ends | the evaluated period ends; the metric is calculated over it |
+
+An event that means nothing for the evaluation is either a preparation (say so) or not needed. A metric without an event or a period cannot be evaluated.
 
 **c) Evaluation.** For each target measure:
 
@@ -108,9 +116,37 @@ for each condition c in scope:
     report mean(d) and its 95 % confidence interval
 ```
 
+### Events and time
+
+**Every test has an order of events. Most also have a time domain. The two complement each other.**
+
+*Why an order is always there.* A test exposes the object under investigation to a condition and observes the response. The condition has to be established before the observation that is attributed to it. That is already a sequence: *set the condition, observe*. Without it, an observation cannot be assigned to a condition, and there is nothing to evaluate.
+
+*When time is needed as well.* Order says what comes first, not how long it lasts. Time is needed as soon as
+
+- the system has a memory (storage, inertia, control delays), so that the response depends on how long a condition has lasted;
+- the metric is defined over a period (energy, a mean, a settling time, a share of the week); or
+- an input changes by itself, such as weather or demand.
+
+*Why neither replaces the other.* Events divide time into periods with a meaning; time gives these periods a length. A period needs two events to delimit it, and an event needs a place in time or in the order to be found in the data.
+
+| Kind of test | Events | Time | Example |
+|---|---|---|---|
+| event-driven | the sequence carries the test | between events: settling, response | step response, protection trip |
+| time-driven | start, evaluation start, end | carries the test: the inputs follow data | one week with weather and demand data |
+| static | condition set, steady (or solved), read | none in the result; at most the wait until steady | load flow for many operating points, a characteristic curve |
+
+The static test is the limiting case. Its result is assumed not to depend on time or on what came before. This is an assumption about the system, and the protocol should state it: with hysteresis, or a dead band, it is wrong.
+
+A check without any condition that is set and observed (reviewing a document, a mathematical proof) has no protocol in this sense. It is an inspection or an analysis, and outside what a Test Specification describes.
+
+*Consequence for the template.* The protocol states at least: the start and how the initial state is reached, the evaluated period or moment, and the end. Further events only where the test has them.
+
+*The same holds between runs.* Runs are independent only if each starts from a defined initial state. Otherwise the order of the runs is part of the protocol too.
+
 ### Free text or formal protocol
 
-Both are valid, and the four parts are the same. For the formal version, a format with two tables is in preparation for HTD-O 0.3: **labels** (when: a time, a condition, or a delay after another label, with a tolerance) and **changes** (label, object and quantity, kind of change, value, duration). It covers what happens and when. The *meaning for the evaluation* and the phases in part c) refer to the same labels, so no time is written twice.
+Both are valid, and the four parts are the same. For the formal version, a format with two tables is in preparation for HTD-O 0.3: **labels** (when: a time, a condition, or a delay after another label, with a tolerance) and **changes** (label, object and quantity, kind of change, value, duration). It covers what happens and when, for time-driven tests as well: following a data set is one change. The *meaning for the evaluation* and the phases in part c) refer to the same labels, so no time is written twice.
 
 ## 4. Experiment Specification
 
@@ -195,5 +231,5 @@ The skills would follow the agreed wording: the evaluation strategy in `grill-te
 | E3 | Move "decision criteria" out of *Test Design* | **rejected**: the test design is the whole method, evaluation included |
 | E4 | Smallest difference that matters is optional | agreed |
 | E5 | *Inconclusive* is an official outcome | agreed |
-| E6 | Does the test protocol need a field of its own? | **open.** Recommendation: no, a sub-heading of *Test Design*. *Evolution of system state and test signals* keeps the times and values |
+| E6 | Does the test protocol need a field of its own? | agreed: no, a sub-heading of *Test Design*. *Evolution of system state and test signals* keeps the times and values. Steps are not required; the protocol states at least start, evaluated period or moment, and end |
 | E7 | Should the event format get a place for the meaning of an event? | **open.** Recommendation: yes, an optional text on the label, and phases in the evaluation that run from label to label |
