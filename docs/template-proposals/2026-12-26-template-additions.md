@@ -28,3 +28,14 @@ Marked in yellow in [`ERIGrid_HTD_Guideline_v2.1-proposal.docx`](ERIGrid_HTD_Gui
 | Test Design | The four parts explained. Steps are not required: a test driven by data has a start, an evaluated period and an end |
 | Evolution of system state, stopping criteria | As in the template, in full sentences |
 | Experimental Design | Record deviations from the planned evaluation, and whether they were decided before or after the results were known |
+
+## Extended Guideline for Qualification Strategy
+
+Marked in yellow in [`ERIGrid_Qualification_Strategy_Guideline-proposal.docx`](ERIGrid_Qualification_Strategy_Guideline-proposal.docx), based on the Word source of the published PDF (2019), recovered from the git history.
+
+| Where | Add |
+|---|---|
+| 1.1 Scope, 1.2.1 Content | One sentence each: the strategy also covers how results are evaluated |
+| 1.2.2 Concepts & Notation | New concept **Evaluation Strategy**: several tests for one criterion, `TC.TCR2 → (TS2 && TS3)`; several criteria for one PoI, `TC.PoI1 → (TCR1 && TCR2)`; the table |
+| 1.2.3 Guidelines, both situations | How do the test criteria answer each PoI? → draft the Evaluation Strategy. In the second iteration: do the planned tests deliver the results it needs? |
+| 1.3 Example | Evaluation Strategy for the TC#2 (illustrative) |

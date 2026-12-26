@@ -44,15 +44,15 @@ The chain PoI → test criteria → target metrics → quality attributes alread
 >
 > *Table 2: Evaluation of each PoI*
 >
-> | PoI | Decided by (criteria ← tests) | Combination rule | Possible conclusion, and its limits | If a criterion fails or is inconclusive |
+> | PoI | Decided by (criteria → tests) | Combination rule | Possible conclusion, and its limits | If a criterion fails or is inconclusive |
 > |---|---|---|---|---|
-> | PoI1 | TCR1 ← TS1; TCR2 ← TS2 && TS3 | e.g. all criteria pass | e.g. "meets the limits under the tested conditions" | e.g. repeat, extend, or report as open |
+> | PoI1 | TCR1 → TS1; TCR2 → TS2 && TS3 | e.g. all criteria pass | e.g. "meets the limits under the tested conditions" | e.g. repeat, extend, or report as open |
 
 The present Table 2 (Experiment Specifications) becomes Table 3.
 
 **Guideline, additions**
 
-- Two kinds of combination: results of several **tests** that decide one criterion (`TC.TCR2 ← (TS2 && TS3)`), and several **criteria** that answer one PoI. State both.
+- Two kinds of combination: results of several **tests** that decide one criterion (`TC.TCR2 → (TS2 && TS3)`), and several **criteria** that answer one PoI. State both.
 - When one test uses the result of another (a baseline, a calibrated model), state how the uncertainty of the first enters the second.
 - State what a failed or inconclusive test means for the tests that follow.
 
@@ -177,9 +177,9 @@ From the public example. Entries in *italics* are not in it today; they show wha
 
 | PoI | Decided by | Combination rule | Possible conclusion, and its limits | If a criterion fails or is inconclusive |
 |---|---|---|---|---|
-| PoI1 Verify toggle, dimming, level memory | TCR1a ← TS2 | *TCR1a passes for both bulb types* | *"operates as specified with the tested bulbs"* | TS3 and TS4 wait until TS2 passes |
-| PoI2 Characterize dimming across bulbs | TCR1b ← TS1 && TS3; TCR2 ← TS3 | *none: both are reported side by side* | range and flicker per bulb type, *for the tested samples and supply voltages* | *report with the uncertainty reached* |
-| PoI3 Validate comfortable operation | TCR3 ← TS4 | *single criterion* | the product engineer's judgement, *with reasons* | *more users* |
+| PoI1 Verify toggle, dimming, level memory | TCR1a → TS2 | *TCR1a passes for both bulb types* | *"operates as specified with the tested bulbs"* | TS3 and TS4 wait until TS2 passes |
+| PoI2 Characterize dimming across bulbs | TCR1b → (TS1 && TS3); TCR2 → TS3 | *none: both are reported side by side* | range and flicker per bulb type, *for the tested samples and supply voltages* | *report with the uncertainty reached* |
+| PoI3 Validate comfortable operation | TCR3 → TS4 | *single criterion* | the product engineer's judgement, *with reasons* | *more users* |
 
 **Test design, TS2, level memory (TCR1a)**
 
