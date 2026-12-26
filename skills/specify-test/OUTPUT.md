@@ -57,7 +57,8 @@ The companion of the DoE configurations. A range, a distribution, a level, a sam
   "protocols": [
     {"id": "steady-point", "kind": "event-driven", "events": [
       {"label": "start", "when": "0", "what": "demand and ambient temperature set for the run", "relevance": "preparation: reach the steady state"},
-      {"label": "steady", "when": "supply temperature changes by less than 0.2 K over 10 min", "what": "recording starts", "relevance": "KPI1 is calculated from here; never reached: run invalid"},
+      {"label": "warm", "when": "after start: T_supply_meas (dh:TS2.ss3.t1) above 60 degC for 1 min", "what": "hot water has arrived", "relevance": "guards steady: a cold system is steady too"},
+      {"label": "steady", "when": "after warm: T_supply_meas (dh:TS2.ss3.t1) changes by less than 0.2 K over 10 min", "what": "recording starts", "relevance": "KPI1 is calculated from here; never reached: run invalid"},
       {"label": "end", "when": "steady + 1 h", "what": "recording ends", "relevance": "end of the KPI1 period"}]}
   ],
   "studies": [
@@ -100,7 +101,7 @@ The companion of the DoE configurations. A range, a distribution, a level, a sam
 
 The keys above, plus `test_case_change_requests` when there are any, are the whole format, at every depth, with the optional keys named below. Text that has no key goes in a `note` on the item it belongs to. `open` lists the open questions that could change a study, a factor or a KPI, and designs that the toolbox cannot express. Other uncertainty sources go in the test description (`uncertainty_sources`).
 
-**Protocols**: `method` states the test method, or the standard it follows with its clause. Each protocol has an `id`, a `kind` (`event-driven`, `time-driven`, `static`) and `events` with `label`, `when`, `what` and `relevance`, in order. A `static` one has an `assumption`. Every study names its `protocol`. A step's time, value or duration that a study varies is named by its factor (`F1`), not by a number.
+**Protocols**: `method` states the test method, or the standard it follows with its clause. Each protocol has an `id`, a `kind` (`event-driven`, `time-driven`, `static`) and `events` with `label`, `when`, `what` and `relevance`, in order; `when` is one time, a delay, or a condition with its signal, limit and duration (`STEPS.md`). A `static` one has an `assumption`. Every study names its `protocol`. A step's time, value or duration that a study varies is named by its factor (`F1`), not by a number.
 
 **Evaluation**: every KPI has a `period` (two event labels, or one for a moment) and an `evaluation` with `runs_used`, `over_runs` (the named method; pseudocode as a list of lines), `scope` (`compared`, `separate`, `across`, `fixed`: factor ids, every factor once), `uncertainty` and `decision`. `conclusions` has one entry per criterion the TS qualifies or contributes to: `decided_by`, `rule`, `may_conclude`, `not_concluded`.
 

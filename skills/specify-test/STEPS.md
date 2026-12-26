@@ -135,11 +135,16 @@ Event table, printed every round from step 5 on:
 | Event | When | What happens | Relevance for the evaluation |
 |---|---|---|---|
 | `start` | 0 | valve at its nominal position, demand held | preparation: reach the steady state |
-| `steady` | supply temperature changes by less than 0.2 K over 10 min | recording starts | reference value of KPI1; without it the run is invalid |
+| `warm` | after `start`: supply temperature at ss3.t1 above 60 °C for 1 min | hot water has arrived | guards `steady`: a cold system is steady too |
+| `steady` | after `warm`: supply temperature at ss3.t1 changes by less than 0.2 K over 10 min | recording starts | reference value of KPI1; without it the run is invalid |
 | `demand up` | `steady` + 10 min | demand steps to F1 | response time is counted from here |
 | `end` | `demand up` + 2 h | recording ends | KPI1 and KPI2 cover `demand up` to `end` |
 
-- *When* is a time, a condition, or a delay after another event. The exact times and values also go in the field *Evolution of system state and test signals*.
+- *When* is a time, a delay after another event, or a condition. Each event has **one** time: when two recordings end at different moments, they are two events. A label occurs once per run.
+- A **condition** names the measured signal (with its terminal), the limit, and how long it must hold; it counts as met at the end of that time. It uses past values only, so that it can be applied live and found in the data afterwards. When no signal shows it, say who notes the time.
+- **"Steady" needs a guard.** A signal is also steady before the change has reached it. Put an event before it that shows that the change has arrived. The same holds after a step: a settling time needs the signal to have left the band first.
+- An event that did not happen, or that missing data could hide, gives no KPI value: state what happens to the run.
+- The exact times and values also go in the field *Evolution of system state and test signals*.
 - An event without relevance for the evaluation is a preparation (say so) or not needed. A KPI whose period no two events delimit cannot be evaluated: add the event.
 - Studies with different courses have a protocol each.
 - A flowchart (ASCII or Mermaid) when the course branches or the user asks.

@@ -6,8 +6,10 @@ Source: `Guidelines/Qualification Strategy_Extended_Guideline.pdf` in https://gi
 
 Use the guideline's notation in the matrix and in the output.
 
+**One arrow, one sense: `A → B` means A influences B**: B takes its purpose, its object or an input from A. The reverse reading is "B requires A" or "B inherits from A". Always write the arrow in this direction. The export stores the same relation from the other side, as a reference back to the origin (`TS1` `qualifies` or `contributes_to` `TCR1`, `PoI2` `depends_on` `PoI1`, a criterion's `for_poi`); only `precedes` and `prerequisite_for` point forward. Results travel against the arrows: a TS's result decides the criterion it came from.
+
 - **Hierarchy**: `TC → (TS1 … TSn)`, `TSi → (ES1 … ESn)`.
-- **Criterion dependency**: which TS qualifies which TCR. `TC.TCR1 ← TS1` (TCR1 is qualified in TS1); `TC.TCR2 ← (TS2 && TS3)` (TCR2 needs both results combined).
+- **Criterion dependency**: which TS qualifies which TCR. `TC.TCR1 → TS1` (TCR1 is qualified in TS1); `TC.TCR2 → (TS2 && TS3)` (TCR2 needs both results combined). In the same way `TC.PoI1 → (TCR1 && TCR2)`: both criteria are needed to answer PoI1.
 - **Decomposition dependency**, two kinds:
   - a SuT subsystem becomes the OuI of its own TS: `TC.SuT.ss2 → TS1.OuI`, typically because it has unknown dynamics that must be characterized first;
   - **test-bed characterization**: an RI component becomes the OuI of its own TS, numbered `TS0` (`TS0a`, `TS0b`…): `RI.dc_supply → TS0.OuI`, because one of its limits (a setup uncertainty) may distort a target metric. The RI component never enters the SuT for this. Its *specific test system* is therefore not a cut of the SuT figure: draw a small figure of its own, titled `Test bed: <TS ID>`, with the RI component double-bordered and SuT roles, where it needs them, by their `ssN`.
@@ -17,7 +19,7 @@ Use the guideline's notation in the matrix and in the output.
 
 Phase 2 follows the guideline's top-down steps. The questions under each step are the frontier for that step.
 
-1. **Goal sharpening.** Does any PoI depend on another: does qualifying one need the result of another first (a characterization feeding a verification, say)? Record such relations as `PoI1 → PoI2`, read "PoI1 is needed by PoI2" (in the export: `depends_on` PoI1, on PoI2). PoIs with no relation stay independent peers; never impose a ranking.
+1. **Goal sharpening.** Does any PoI depend on another: does qualifying one need the result of another first (a characterization feeding a verification, say)? Record such relations as `PoI1 → PoI2`, read "PoI1 influences PoI2", or "PoI2 requires PoI1" (in the export: `depends_on` PoI1, on PoI2). PoIs with no relation stay independent peers; never impose a ranking.
 2. **Breakdown.** Name SuT subsystems and sub-FuTs. Associate each PoI with the OuI/FuI it qualifies. Ask which subsystems must be qualified on their own first, and which RI components need test-bed characterization (decomposition dependency).
 3. **Group into Test Specifications.** Do the PoIs and TCRs need different testing approaches (different SuT subset, different signals, human subjects vs instruments, simulation vs hardware)? Each distinct approach is a TS. For each TS, settle its **subject** (one line: what it qualifies), its OuI (the TC OuI or a subsystem), and the PoIs and TCRs it covers.
 4. **Combine.** For every TCR: which TS qualifies it, alone or combined? How are results combined into the PoI outcome (comparison, statistical pooling, one TS calibrating another)? Which factors vary between TSs that share a reference system, and are they test factors or nuisances?
@@ -31,8 +33,8 @@ Print after every phase 2 round. Rows are TCRs grouped by PoI; columns are TSs. 
 ```
 | PoI | TCR | TS1 <subject> | TS2 <subject> | TS3 <subject> | Dependency |
 |---|---|---|---|---|---|
-| PoI1 Verify … | TCR1 … | Q | | | TC.TCR1 ← TS1 |
-| PoI2 Characterize … | TCR2 … | P | C | C | TC.TCR2 ← (TS2 && TS3) |
+| PoI1 Verify … | TCR1 … | Q | | | TC.TCR1 → TS1 |
+| PoI2 Characterize … | TCR2 … | P | C | C | TC.TCR2 → (TS2 && TS3) |
 ```
 
 Below the matrix, list decomposition dependencies and the sequencing line.
@@ -42,10 +44,10 @@ Below the matrix, list decomposition dependencies and the sequencing line.
 Print after every phase 2 round, below the matrix.
 
 ```
-| PoI | Decided by (criteria ← tests) | Combination rule | Possible conclusion, and its limits | If a criterion fails or is inconclusive |
+| PoI | Decided by (criteria → tests) | Combination rule | Possible conclusion, and its limits | If a criterion fails or is inconclusive |
 |---|---|---|---|---|
-| PoI1 Verify … | TCR1 ← TS1; TCR2 ← TS2 && TS3 | all criteria pass | "meets the limits under the tested conditions", not beyond them | the tests that wait; repeat, extend, or report as open |
-| PoI2 Characterize … | TCR3 ← TS4 | none: reported side by side | an effect per season, with its uncertainty; no annual figure | report with the uncertainty reached |
+| PoI1 Verify … | TCR1 → TS1; TCR2 → (TS2 && TS3) | all criteria pass | "meets the limits under the tested conditions", not beyond them | the tests that wait; repeat, extend, or report as open |
+| PoI2 Characterize … | TCR3 → TS4 | none: reported side by side | an effect per season, with its uncertainty; no annual figure | report with the uncertainty reached |
 ```
 
 The conclusion follows the kind of PoI: a verdict (*pass*, *fail*, *inconclusive*) for Verify, numbers with their uncertainty (*characterized*) for Characterize, a judgement by a named person or group with their reasons for Validate. A deferred TCR is *not evaluated*, and the conclusion says what it leaves out.

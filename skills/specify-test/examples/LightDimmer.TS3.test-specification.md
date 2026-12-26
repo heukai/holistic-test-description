@@ -16,7 +16,7 @@ Values marked _(assumed)_ are not in the Test Case; they were set in the session
 | Input and output parameters | Inputs: hold sequences on the button (`S:button_contact`), F1 bulb type, F2 dimming level. Outputs: luminous flux and light waveform of the bulb, the dimmer's output RMS voltage (`S:dimmed_output`), supply voltage and ambient light (recorded nuisances). |
 | Test Design | Steady-state measurement at a series of dimming levels, two paired studies, one per bulb type (F1); every bulb sample (F3) gets every level (F2); 3 planned repetitions _(assumed)_; method, protocol, evaluation and studies in section 3 |
 | Initial system state | Supply on at 230 V / 50 Hz, bulb sample installed, dimmer off, room darkened and the ambient light recorded; the bulb warmed up at 100 % until its flux changes by less than 0.5 % over 15 min _(assumed)_ |
-| Evolution of system state and test signals | Times of the protocol's events: warm up lasts until the flux changes by less than 0.5 % over 15 min; record start is 60 s after set level; record end 10 s later for the flux, and after the observation interval of IEC TR 61547-1 for the light waveform. Levels are run from high to low, then the dimmer is switched off. |
+| Evolution of system state and test signals | Times of the protocol's events: the bulb is switched on at 100 % and counts as warm when its flux changes by less than 0.5 % over 15 min, once the flux shows that it is on; record start is 60 s after set level; flux end 10 s later; waveform end after the observation interval of IEC TR 61547-1. Levels are run from high to low, then the dimmer is switched off. |
 | Other parameters | Dimmer as delivered, no configuration; LED samples marked dimmable for phase-cut dimmers |
 | Temporal resolution | 1 s for flux, output RMS voltage, supply voltage, ambient light; light waveform as IEC TR 61547-1 requires (open), well below the dimmer's 10 ms half-cycle |
 | Source of uncertainty | F3 bulb sample (VA4), F4 supply voltage (VA1), F5 ambient light (VA2); the level is reached by holding the button without a level readout, so it varies between runs, checked by the output RMS voltage _(assumed limitation)_ |
@@ -63,24 +63,27 @@ There is no control function description for the dimmer. The signals are read fr
 
 **Method.** Steady-state measurement at a series of dimming levels, with the same levels for every bulb sample. Pst_LM and its observation interval follow IEC TR 61547-1; no standard is used for the dimming range.
 
-**Protocol** (event-driven; one run is one level; the levels of a sample are run from high to low without switching off):
+**Protocol** (event-driven; one run is one level; the levels of a sample are run from high to low without switching off, so `start`, `light on` and `warm` happen once per sample):
 
 | Event | When | What happens | Relevance for the evaluation |
 |---|---|---|---|
-| `warm up` | 0 | bulb on at the 100 % level until its flux changes by less than 0.5 % over 15 min; dark reading taken before | preparation: the flux no longer depends on the bulb's temperature; the dark reading is subtracted from every flux |
-| `set level` | after warm up, or after record end of the level before | the button is held until the output RMS voltage reaches the level F2 | the level that the results are assigned to is the measured one |
+| `start` | 0; dark reading taken before | bulb switched on at the 100 % level | preparation; the dark reading is subtracted from every flux |
+| `light on` | after start: flux at ld:TS3.ss3.t2 above 10 times the dark reading for 1 s | the bulb gives light | guards warm: a bulb that is off is steady too; not reached: run invalid |
+| `warm` | after light on: flux at ld:TS3.ss3.t2 changes by less than 0.5 % over 15 min | the bulb has reached its operating temperature | the flux no longer depends on the bulb's temperature |
+| `set level` | after warm, or after waveform end of the level before: S:dimmed_output within 1 % of nominal of the level F2 for 2 s | the button has been held until the output RMS voltage reaches the level | the level that the results are assigned to is the measured one |
 | `record start` | set level + 60 s | flux and light waveform are recorded | KPI1, KPI2 and KPI3 start here |
-| `record end` | record start + 10 s for the flux; + the observation interval of IEC TR 61547-1 for the waveform | recording ends; go to the next lower level, or switch off after the last | the KPIs of this level are complete |
+| `flux end` | record start + 10 s | flux recording ends | KPI1 and KPI2 of this level are complete |
+| `waveform end` | record start + the observation interval of IEC TR 61547-1 | waveform recording ends; go to the next lower level, or switch off after the last | KPI3 of this level is complete |
 
-The times are _(assumed)_.
+The times and limits are _(assumed)_.
 
 **Evaluation**
 
 | KPI | Period | Runs used | Result over runs | Scope | Uncertainty | Decision |
 |---|---|---|---|---|---|---|
-| KPI1 | `record start` to `record end` | valid runs; repetitions of a sample averaged first | mean over the samples at each level | separate: F1, F2; across: F3–F5 | 95 % CI over the 5 samples | characterized |
+| KPI1 | `record start` to `flux end` | valid runs; repetitions of a sample averaged first | mean over the samples at each level | separate: F1, F2; across: F3–F5 | 95 % CI over the 5 samples | characterized |
 | KPI2 | the same | the same, at level 0 | mean over the samples | separate: F1; across: F3–F5; fixed: F2 at 0 | 95 % CI over the 5 samples, with the uncertainty of the TS1 baseline | characterized; the types differ if p < 0.05 (Welch's t-test over the samples, _(assumed)_) |
-| KPI3 | `record start` to `record end`, observation interval of IEC TR 61547-1 | as KPI1 | mean over the samples at each level | separate: F1, F2; across: F3–F5 | 95 % CI over the 5 samples | characterized |
+| KPI3 | `record start` to `waveform end` | as KPI1 | mean over the samples at each level | separate: F1, F2; across: F3–F5 | 95 % CI over the 5 samples | characterized |
 
 Repeated measurements of one bulb are not independent samples: they reduce the measurement noise, not the spread between bulbs. No smallest difference that matters is named.
 

@@ -36,6 +36,7 @@ Marked in yellow in [`ERIGrid_Qualification_Strategy_Guideline-proposal.docx`](E
 | Where | Add |
 |---|---|
 | 1.1 Scope, 1.2.1 Content | One sentence each: the strategy also covers how results are evaluated |
+| 1.2.2 Concepts & Notation | What the arrow means: `A → B`, A influences B; in reverse, B requires or inherits from A |
 | 1.2.2 Concepts & Notation | New concept **Evaluation Strategy**: several tests for one criterion, `TC.TCR2 → (TS2 && TS3)`; several criteria for one PoI, `TC.PoI1 → (TCR1 && TCR2)`; the table |
 | 1.2.3 Guidelines, both situations | How do the test criteria answer each PoI? → draft the Evaluation Strategy. In the second iteration: do the planned tests deliver the results it needs? |
 | 1.3 Example | Evaluation Strategy for the TC#2 (illustrative) |

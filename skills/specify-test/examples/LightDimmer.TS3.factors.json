@@ -23,15 +23,27 @@
       "kind": "event-driven",
       "events": [
         {
-          "label": "warm up",
-          "when": "0",
-          "what": "bulb on at the 100 % level until its flux changes by less than 0.5 % over 15 min; dark reading taken before",
-          "relevance": "preparation: the flux no longer depends on the bulb's temperature; the dark reading is subtracted from every flux"
+          "label": "start",
+          "when": "0; dark reading taken before",
+          "what": "bulb switched on at the 100 % level",
+          "relevance": "preparation; the dark reading is subtracted from every flux"
+        },
+        {
+          "label": "light on",
+          "when": "after start: flux at ld:TS3.ss3.t2 above 10 times the dark reading for 1 s",
+          "what": "the bulb gives light",
+          "relevance": "guards warm: a bulb that is off is steady too; not reached: run invalid"
+        },
+        {
+          "label": "warm",
+          "when": "after light on: flux at ld:TS3.ss3.t2 changes by less than 0.5 % over 15 min",
+          "what": "the bulb has reached its operating temperature",
+          "relevance": "the flux no longer depends on the bulb's temperature"
         },
         {
           "label": "set level",
-          "when": "after warm up, or after record end of the level before",
-          "what": "the button is held until the output RMS voltage reaches the level F2",
+          "when": "after warm, or after waveform end of the level before: S:dimmed_output within 1 % of nominal of the level F2 for 2 s",
+          "what": "the button has been held until the output RMS voltage reaches the level",
           "relevance": "the level that the results are assigned to is the measured one"
         },
         {
@@ -41,13 +53,19 @@
           "relevance": "KPI1, KPI2 and KPI3 start here"
         },
         {
-          "label": "record end",
-          "when": "record start + 10 s for the flux; + the observation interval of IEC TR 61547-1 for the waveform",
-          "what": "recording ends; go to the next lower level, or switch off after the last",
-          "relevance": "the KPIs of this level are complete"
+          "label": "flux end",
+          "when": "record start + 10 s",
+          "what": "flux recording ends",
+          "relevance": "KPI1 and KPI2 of this level are complete"
+        },
+        {
+          "label": "waveform end",
+          "when": "record start + the observation interval of IEC TR 61547-1",
+          "what": "waveform recording ends; go to the next lower level, or switch off after the last",
+          "relevance": "KPI3 of this level is complete"
         }
       ],
-      "note": "One run is one level. The levels of a sample are run from high to low without switching off, because the button dims first."
+      "note": "One run is one level. The levels of a sample are run from high to low without switching off, because the button dims first; start, light on and warm happen once per sample. When the levels are logged as one series, cut it per run before looking for the events."
     }
   ],
   "studies": [
@@ -235,7 +253,7 @@
       "quality_attribute": "ld:QA2",
       "period": [
         "record start",
-        "record end"
+        "flux end"
       ],
       "evaluation": {
         "runs_used": "valid runs; the repetitions of a sample are averaged first",
@@ -272,7 +290,7 @@
       "note": "the relative dimming range is the value at level 0",
       "period": [
         "record start",
-        "record end"
+        "flux end"
       ],
       "evaluation": {
         "runs_used": "valid runs; the repetitions of a sample are averaged first (level 0 for the reported range)",
@@ -308,7 +326,7 @@
       "quality_attribute": "ld:QA4",
       "period": [
         "record start",
-        "record end"
+        "waveform end"
       ],
       "evaluation": {
         "runs_used": "valid runs; the repetitions of a sample are averaged first",
