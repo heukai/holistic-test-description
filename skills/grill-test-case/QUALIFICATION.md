@@ -21,7 +21,8 @@ Phase 2 follows the guideline's top-down steps. The questions under each step ar
 2. **Breakdown.** Name SuT subsystems and sub-FuTs. Associate each PoI with the OuI/FuI it qualifies. Ask which subsystems must be qualified on their own first, and which RI components need test-bed characterization (decomposition dependency).
 3. **Group into Test Specifications.** Do the PoIs and TCRs need different testing approaches (different SuT subset, different signals, human subjects vs instruments, simulation vs hardware)? Each distinct approach is a TS. For each TS, settle its **subject** (one line: what it qualifies), its OuI (the TC OuI or a subsystem), and the PoIs and TCRs it covers.
 4. **Combine.** For every TCR: which TS qualifies it, alone or combined? How are results combined into the PoI outcome (comparison, statistical pooling, one TS calibrating another)? Which factors vary between TSs that share a reference system, and are they test factors or nuisances?
-5. **Sequence.** Which TSs must precede others (a characterization feeding a validation, a maturing OuI)? Which can run in parallel?
+5. **Evaluation Strategy.** How do the criteria answer each PoI, and what may be concluded? Draft it here, before any Test Specification is completed: it decides which results the tests must deliver. One row per PoI in the table below. When a test uses the result of another (a baseline, a calibrated model), say how the uncertainty of the first enters the second.
+6. **Sequence.** Which TSs must precede others (a characterization feeding a validation, a maturing OuI)? Which can run in parallel?
 
 ## Mapping matrix
 
@@ -35,6 +36,19 @@ Print after every phase 2 round. Rows are TCRs grouped by PoI; columns are TSs. 
 ```
 
 Below the matrix, list decomposition dependencies and the sequencing line.
+
+## Evaluation Strategy
+
+Print after every phase 2 round, below the matrix.
+
+```
+| PoI | Decided by (criteria ← tests) | Combination rule | Possible conclusion, and its limits | If a criterion fails or is inconclusive |
+|---|---|---|---|---|
+| PoI1 Verify … | TCR1 ← TS1; TCR2 ← TS2 && TS3 | all criteria pass | "meets the limits under the tested conditions", not beyond them | the tests that wait; repeat, extend, or report as open |
+| PoI2 Characterize … | TCR3 ← TS4 | none: reported side by side | an effect per season, with its uncertainty; no annual figure | report with the uncertainty reached |
+```
+
+The conclusion follows the kind of PoI: a verdict (*pass*, *fail*, *inconclusive*) for Verify, numbers with their uncertainty (*characterized*) for Characterize, a judgement by a named person or group with their reasons for Validate. A deferred TCR is *not evaluated*, and the conclusion says what it leaves out.
 
 ## Test Specification outline
 
@@ -55,6 +69,7 @@ Phase 2 is done when all pass.
 - **Every TS earns its place.** Each TS has a Q or a C, or it is a **prerequisite-only** TS: it has a P, a decomposition dependency, and a TS that it precedes. Rule H12 of `htdo.validate` warns about every prerequisite-only TS. That is expected: report it so, and never add a Q or C to silence it.
 - **Every PoI closed.** Each PoI is fully qualified once its TSs are done, or its open TCRs are deferred.
 - **Combination stated.** Every TCR with C cells says how the results combine.
+- **Evaluation complete.** Every PoI has a row in the Evaluation Strategy with every entry filled, and its conclusion claims nothing outside the scope of its metrics.
 - **Prerequisites explicit.** Every P cell has a decomposition dependency and a sequencing entry.
 - **Test bed justified.** Every test-bed characterization TS names the setup uncertainty it resolves and the target metric that uncertainty would distort.
 - **Subject distinct.** No two TSs share the same OuI, TS-SC and approach. If they do, merge them, or move the difference down to Experiment Specifications (e.g. two bulb types as two experiments under one TS).

@@ -172,7 +172,8 @@
       "name": "On/off state and restored level are correct",
       "identifier": "TCR1a",
       "for_poi": "ld:PoI1",
-      "judges_property_of": "ss2: Light dimmer"
+      "judges_property_of": "ss2: Light dimmer",
+      "description": "Decided by: TM1, alone."
     },
     {
       "id": "ld:TCR1b",
@@ -180,21 +181,24 @@
       "identifier": "TCR1b",
       "for_poi": "ld:PoI2",
       "judges_property_of": "ss2: Light dimmer",
-      "combination_rule": "TM2 = dimmed brightness from TS3 divided by baseline brightness from TS1, per bulb sample; pooled per bulb type."
+      "combination_rule": "TM2 = dimmed brightness from TS3 divided by baseline brightness from TS1, per bulb sample; pooled per bulb type.",
+      "description": "Decided by: TM2, alone (TM1 is its input)."
     },
     {
       "id": "ld:TCR2",
       "name": "Flicker per bulb and dimming level",
       "identifier": "TCR2",
       "for_poi": "ld:PoI2",
-      "judges_property_of": "ss3: Bulb"
+      "judges_property_of": "ss3: Bulb",
+      "description": "Decided by: TM3, alone."
     },
     {
       "id": "ld:TCR3",
       "name": "Touch feedback and click sound are acceptable",
       "identifier": "TCR3",
       "for_poi": "ld:PoI3",
-      "judges_property_of": "ss2: Light dimmer"
+      "judges_property_of": "ss2: Light dimmer",
+      "description": "Decided by: TM4, alone."
     }
   ],
   "target_metrics": [
@@ -207,7 +211,8 @@
         "ld:TCR1b"
       ],
       "measurement_type": "quantitative",
-      "unit": "lm"
+      "unit": "lm",
+      "description": "Compared with: the level before switch-off (TCR1a); the undimmed baseline of the same sample (TCR1b). Scope: separate per bulb type; across samples."
     },
     {
       "id": "ld:TM2",
@@ -217,7 +222,8 @@
         "ld:TCR1b"
       ],
       "measurement_type": "quantitative",
-      "unit": "%"
+      "unit": "%",
+      "description": "Compared with: the undimmed baseline of the same sample (TS1), and between bulb types. Scope: separate per bulb type; across samples, supply voltage and ambient light."
     },
     {
       "id": "ld:TM3",
@@ -227,7 +233,8 @@
         "ld:TCR2"
       ],
       "measurement_type": "quantitative",
-      "unit": "1"
+      "unit": "1",
+      "description": "Compared with: nothing; reported per level. Scope: separate per bulb type and dimming level; across samples."
     },
     {
       "id": "ld:TM4",
@@ -237,7 +244,8 @@
         "ld:TCR3"
       ],
       "measurement_type": "qualitative",
-      "unit": "Likert 1-5"
+      "unit": "Likert 1-5",
+      "description": "Compared with: nothing; interpreted by the product engineer. Scope: across users, reported per dexterity group."
     }
   ],
   "variability_attributes": [
@@ -329,31 +337,35 @@
       "identifier": "QA1",
       "for_metric": "ld:TM1",
       "threshold": "restored brightness within +/- 5 % of the level before switch-off",
-      "threshold_provenance": "assumed"
+      "threshold_provenance": "assumed",
+      "description": "If not reached: fail; inconclusive when the measurement uncertainty covers the limit."
     },
     {
       "id": "ld:QA2",
       "identifier": "QA2",
       "for_metric": "ld:TM2",
-      "result_quality": "95 % confidence interval per bulb type; p < 0.05 for differences between types"
+      "result_quality": "95 % confidence interval per bulb type; p < 0.05 for differences between types",
+      "description": "If not reached: the numbers are reported with the uncertainty reached, marked as below the required quality."
     },
     {
       "id": "ld:QA3",
       "identifier": "QA3",
       "for_metric": "ld:TM4",
-      "result_quality": "End criterion: ratings (1-5) from at least 20 users across the dexterity groups; the product engineer interprets them, no pass/fail threshold."
+      "result_quality": "End criterion: ratings (1-5) from at least 20 users across the dexterity groups; the product engineer interprets them, no pass/fail threshold.",
+      "description": "If not reached: inconclusive. Judged by the product engineer, with reasons."
     },
     {
       "id": "ld:QA4",
       "identifier": "QA4",
       "for_metric": "ld:TM3",
-      "result_quality": "Pst_LM per bulb type and dimming level, 95 % confidence interval over bulb samples"
+      "result_quality": "Pst_LM per bulb type and dimming level, 95 % confidence interval over bulb samples",
+      "description": "If not reached: the numbers are reported with the uncertainty reached, marked as below the required quality."
     }
   ],
   "qualification_strategies": [
     {
       "id": "ld:QS",
-      "description": "Bulb baselines (TS1) and functional verification (TS2) run in parallel. TS2 must pass before the bulb compatibility characterization (TS3) and the haptic user study (TS4). The dimming range combines TS3 with the TS1 baselines; flicker and haptic acceptance are qualified by TS3 and TS4 alone.",
+      "description": "Bulb baselines (TS1) and functional verification (TS2) run in parallel. TS2 must pass before the bulb compatibility characterization (TS3) and the haptic user study (TS4). The dimming range combines TS3 with the TS1 baselines; flicker and haptic acceptance are qualified by TS3 and TS4 alone.\n\nEvaluation strategy:\nPoI1: decided by TCR1a <- TS2. Rule: TCR1a passes with both bulb types. Conclusion: operates as specified with the tested bulbs. Otherwise: TS3 and TS4 wait until TS2 passes.\nPoI2: decided by TCR1b <- (TS1 && TS3) and TCR2 <- TS3. Rule: none, reported side by side; the uncertainty of the TS1 baselines enters the dimming range. Conclusion: range and flicker per bulb type for the tested samples; nothing about other bulb models. Otherwise: report with the uncertainty reached.\nPoI3: decided by TCR3 <- TS4. Rule: single criterion. Conclusion: the product engineer's judgement, with reasons, for the dexterity groups in the panel. Otherwise: inconclusive; more users.",
       "identifier": "QS",
       "version": "0.2"
     }

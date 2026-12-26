@@ -172,7 +172,8 @@
       "name": "On/off state and restored level are correct",
       "identifier": "TCR1a",
       "for_poi": "ld:PoI1",
-      "judges_property_of": "ss2: Light dimmer"
+      "judges_property_of": "ss2: Light dimmer",
+      "description": "Decided by: TM1, alone."
     },
     {
       "id": "ld:TCR1b",
@@ -180,21 +181,24 @@
       "identifier": "TCR1b",
       "for_poi": "ld:PoI2",
       "judges_property_of": "ss2: Light dimmer",
-      "combination_rule": "TM2 = dimmed brightness from TS3 divided by baseline brightness from TS1, per bulb sample; pooled per bulb type."
+      "combination_rule": "TM2 = dimmed brightness from TS3 divided by baseline brightness from TS1, per bulb sample; pooled per bulb type.",
+      "description": "Decided by: TM2, alone (TM1 is its input)."
     },
     {
       "id": "ld:TCR2",
       "name": "Flicker per bulb and dimming level",
       "identifier": "TCR2",
       "for_poi": "ld:PoI2",
-      "judges_property_of": "ss3: Bulb"
+      "judges_property_of": "ss3: Bulb",
+      "description": "Decided by: TM3, alone."
     },
     {
       "id": "ld:TCR3",
       "name": "Touch feedback and click sound are acceptable",
       "identifier": "TCR3",
       "for_poi": "ld:PoI3",
-      "judges_property_of": "ss2: Light dimmer"
+      "judges_property_of": "ss2: Light dimmer",
+      "description": "Decided by: TM4, alone."
     }
   ],
   "target_metrics": [
@@ -207,7 +211,8 @@
         "ld:TCR1b"
       ],
       "measurement_type": "quantitative",
-      "unit": "lm"
+      "unit": "lm",
+      "description": "Compared with: the level before switch-off (TCR1a); the undimmed baseline of the same sample (TCR1b). Scope: separate per bulb type; across samples."
     },
     {
       "id": "ld:TM2",
@@ -217,7 +222,8 @@
         "ld:TCR1b"
       ],
       "measurement_type": "quantitative",
-      "unit": "%"
+      "unit": "%",
+      "description": "Compared with: the undimmed baseline of the same sample (TS1), and between bulb types. Scope: separate per bulb type; across samples, supply voltage and ambient light."
     },
     {
       "id": "ld:TM3",
@@ -227,7 +233,8 @@
         "ld:TCR2"
       ],
       "measurement_type": "quantitative",
-      "unit": "1"
+      "unit": "1",
+      "description": "Compared with: nothing; reported per level. Scope: separate per bulb type and dimming level; across samples."
     },
     {
       "id": "ld:TM4",
@@ -237,7 +244,8 @@
         "ld:TCR3"
       ],
       "measurement_type": "qualitative",
-      "unit": "Likert 1-5"
+      "unit": "Likert 1-5",
+      "description": "Compared with: nothing; interpreted by the product engineer. Scope: across users, reported per dexterity group."
     }
   ],
   "variability_attributes": [
@@ -329,31 +337,35 @@
       "identifier": "QA1",
       "for_metric": "ld:TM1",
       "threshold": "restored brightness within +/- 5 % of the level before switch-off",
-      "threshold_provenance": "assumed"
+      "threshold_provenance": "assumed",
+      "description": "If not reached: fail; inconclusive when the measurement uncertainty covers the limit."
     },
     {
       "id": "ld:QA2",
       "identifier": "QA2",
       "for_metric": "ld:TM2",
-      "result_quality": "95 % confidence interval per bulb type; p < 0.05 for differences between types"
+      "result_quality": "95 % confidence interval per bulb type; p < 0.05 for differences between types",
+      "description": "If not reached: the numbers are reported with the uncertainty reached, marked as below the required quality."
     },
     {
       "id": "ld:QA3",
       "identifier": "QA3",
       "for_metric": "ld:TM4",
-      "result_quality": "End criterion: ratings (1-5) from at least 20 users across the dexterity groups; the product engineer interprets them, no pass/fail threshold."
+      "result_quality": "End criterion: ratings (1-5) from at least 20 users across the dexterity groups; the product engineer interprets them, no pass/fail threshold.",
+      "description": "If not reached: inconclusive. Judged by the product engineer, with reasons."
     },
     {
       "id": "ld:QA4",
       "identifier": "QA4",
       "for_metric": "ld:TM3",
-      "result_quality": "Pst_LM per bulb type and dimming level, 95 % confidence interval over bulb samples"
+      "result_quality": "Pst_LM per bulb type and dimming level, 95 % confidence interval over bulb samples",
+      "description": "If not reached: the numbers are reported with the uncertainty reached, marked as below the required quality."
     }
   ],
   "qualification_strategies": [
     {
       "id": "ld:QS",
-      "description": "Bulb baselines (TS1) and functional verification (TS2) run in parallel. TS2 must pass before the bulb compatibility characterization (TS3) and the haptic user study (TS4). The dimming range combines TS3 with the TS1 baselines; flicker and haptic acceptance are qualified by TS3 and TS4 alone.",
+      "description": "Bulb baselines (TS1) and functional verification (TS2) run in parallel. TS2 must pass before the bulb compatibility characterization (TS3) and the haptic user study (TS4). The dimming range combines TS3 with the TS1 baselines; flicker and haptic acceptance are qualified by TS3 and TS4 alone.\n\nEvaluation strategy:\nPoI1: decided by TCR1a <- TS2. Rule: TCR1a passes with both bulb types. Conclusion: operates as specified with the tested bulbs. Otherwise: TS3 and TS4 wait until TS2 passes.\nPoI2: decided by TCR1b <- (TS1 && TS3) and TCR2 <- TS3. Rule: none, reported side by side; the uncertainty of the TS1 baselines enters the dimming range. Conclusion: range and flicker per bulb type for the tested samples; nothing about other bulb models. Otherwise: report with the uncertainty reached.\nPoI3: decided by TCR3 <- TS4. Rule: single criterion. Conclusion: the product engineer's judgement, with reasons, for the dexterity groups in the panel. Otherwise: inconclusive; more users.",
       "identifier": "QS",
       "version": "0.2"
     }
@@ -491,9 +503,9 @@
         "ld:TS3.ss1.t1",
         "ld:TS3.ss5.t1"
       ],
-      "test_design": "Factors: F1 bulb type {incandescent 60 W, dimmable LED 8 W}, controllable, test factor (VA3). F2 dimming level, range 0 (lowest reachable) to 100 % (undimmed), controllable, test factor (no VA yet, CR1). F3 bulb sample within type, 5 per type, uncontrollable, nuisance, blocked: every sample runs every level (VA4). F4 LV supply voltage, normal(230 V, 11.5 V), uncontrollable, nuisance, recorded (VA1). F5 ambient light, [100, 1000] W/m2 equivalent irradiance, uncontrollable, nuisance, recorded and subtracted as a dark reading (VA2).\nKPIs: KPI1 brightness = luminous flux at ss3, mean over a 10 s steady window per level, mean per bulb type and level with 95 % CI [lm]. KPI2 relative dimming range = 100 * flux at level 0 / undimmed baseline flux of the same sample from TS1, mean per bulb type with 95 % CI [%]. KPI3 Pst_LM per IEC TR 61547-1 from the light waveform, one value per level and sample, mean per bulb type and level with 95 % CI [1]. Characterization: no better or worse direction.\nStudies: two paired configurations of the ERIGrid DoE toolbox, one per bulb type (F1), each with the same 10 levels of F2: Sobol sequence with 8 samples plus both extreme points. Every bulb sample gets every level, 3 repetitions. Baseline: level 100 % and the TS1 baselines. Result quality from QA2 and QA4: 95 % confidence intervals per bulb type and level.\nStructured form: LightDimmer.TS3.doe.incandescent.json, LightDimmer.TS3.doe.led.json, LightDimmer.TS3.factors.json",
+      "test_design": "Method: Steady-state measurement at a series of dimming levels, with the same levels for every bulb sample. Pst_LM and its observation interval follow IEC TR 61547-1; no standard is used for the dimming range.\nProtocol (one run is one level):\n- warm up: bulb on at the 100 % level until its flux changes by less than 0.5 % over 15 min; dark reading taken before. Meaning: preparation: the flux no longer depends on the bulb's temperature; the dark reading is subtracted from every flux.\n- set level: the button is held until the output RMS voltage reaches the level F2. Meaning: the level that the results are assigned to is the measured one.\n- record start: flux and light waveform are recorded. Meaning: KPI1, KPI2 and KPI3 start here.\n- record end: recording ends; go to the next lower level, or switch off after the last. Meaning: the KPIs of this level are complete.\nEvaluation, for all KPIs from record start to record end, over valid runs, the repetitions of a sample averaged first:\n- KPI1 brightness = luminous flux at ss3 [lm], mean over 10 s. Mean over the samples, separately per bulb type and level. 95 % CI over the 5 samples. Characterized.\n- KPI2 relative dimming range = 100 * flux at level 0 / undimmed baseline flux of the same sample from TS1 [%]. Mean over the samples, separately per bulb type. 95 % CI over the samples, including the uncertainty of the baseline. Characterized; the types differ if p < 0.05 (Welch's t-test over the samples).\n- KPI3 Pst_LM per IEC TR 61547-1 from the light waveform [1], one value per observation interval. Mean over the samples, separately per bulb type and level. 95 % CI over the samples. Characterized.\n- TCR1b (KPI2, with the TS1 baselines) may conclude the dimming range per bulb type; not for other bulb models or bulbs not marked dimmable. TCR2 (KPI3) may conclude the flicker per bulb type and level; not whether it is acceptable, as there is no threshold.\nVariation and runs: F1 bulb type {incandescent 60 W, dimmable LED 8 W}, controllable, test factor (VA3). F2 dimming level, range 0 (lowest reachable) to 100 % (undimmed), controllable, test factor (no VA yet, CR1). F3 bulb sample within type, 5 per type, uncontrollable, nuisance, blocked: every sample runs every level (VA4). F4 LV supply voltage, normal(230 V, 11.5 V), uncontrollable, nuisance, recorded (VA1). F5 ambient light, [100, 1000] W/m2 equivalent irradiance, uncontrollable, nuisance, recorded and subtracted as a dark reading (VA2). two paired configurations of the ERIGrid DoE toolbox, one per bulb type (F1), each with the same 10 levels of F2: Sobol sequence with 8 samples plus both extreme points. Every bulb sample gets every level, 3 planned repetitions. Baseline: level 100 % and the TS1 baselines. Result quality from QA2 and QA4: 95 % confidence intervals per bulb type and level.\nStructured form: LightDimmer.TS3.doe.incandescent.json, LightDimmer.TS3.doe.led.json, LightDimmer.TS3.factors.json",
       "initial_state": "Supply on at 230 V / 50 Hz, bulb sample installed, dimmer off, room darkened and the ambient light recorded as a dark reading; the bulb is warmed up at the 100 % level until its flux changes by less than 0.5 % over 15 min.",
-      "state_evolution": "Per sample and repetition: switch on at 100 %, then hold the button until the output RMS voltage reaches the level of the run; settle 60 s, record the flux over 10 s and the light waveform over the Pst_LM observation interval; go to the next level; switch off after the last. Levels are run from high to low, because the button dims first.",
+      "state_evolution": "Times of the protocol's events: warm up lasts until the flux changes by less than 0.5 % over 15 min; record start is 60 s after set level; record end 10 s later for the flux, and after the observation interval of IEC TR 61547-1 for the light waveform. Levels are run from high to low, then the dimmer is switched off.",
       "other_parameters": "Dimmer as delivered, no configuration; LED samples must be marked dimmable for phase-cut dimmers.",
       "temporal_resolution": "Flux, output RMS voltage, supply voltage and ambient light: 1 s, enough for 10 s means. Light waveform for Pst_LM: as required by IEC TR 61547-1 (to confirm); the dimmer's output changes every half-cycle (10 ms), so sampling must be well below 10 ms.",
       "uncertainty_sources_ref": [
@@ -501,7 +513,7 @@
         "ld:VA1",
         "ld:VA2"
       ],
-      "stopping_criteria": "Stop: all samples, levels and repetitions recorded. Suspend: bulb fails to turn on or to dim; supply voltage outside 230 V +/- 10 % (C2); dimmer load above its rated load (C1)."
+      "stopping_criteria": "Enough runs: all samples, levels and planned repetitions recorded. Run invalid or interrupted: bulb fails to turn on or to dim; supply voltage outside 230 V +/- 10 % (C2); dimmer load above its rated load (C1)."
     },
     {
       "id": "ld:TS4",

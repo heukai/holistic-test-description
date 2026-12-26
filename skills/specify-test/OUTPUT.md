@@ -10,7 +10,7 @@ Worked example: [`examples/`](examples/), LightDimmer TS3 completed without lab 
 | `<ID>.configurations.jsonld` | plus the TS-SC and, from a generator's E-SC candidate, the E-SC | SCM-O JSON-LD, context as in `grill-test-case`'s `EXPORT.md` |
 | `<ID>.<TS>.test-system-requirements.json` | the requirements (step 6); with lab constraints also the requirement profile or topology request | `specify-test/test-system-requirements` 0.1-draft (`TEST-SYSTEM.md`) |
 | `<ID>.<TS>.doe.<study>.json` | one per study: the test design as a configuration of the ERIGrid DoE toolbox | the toolbox's configuration format (`DOE.md`) |
-| `<ID>.<TS>.factors.json` | what the toolbox has no place for: links to the Test Specification, signals, recorded nuisances, KPI definitions, result quality | `specify-test/factors` 0.3-draft (below) |
+| `<ID>.<TS>.factors.json` | what the toolbox has no place for: links to the Test Specification, signals, recorded nuisances, protocol, KPI definitions and their evaluation, result quality | `specify-test/factors` 0.4-draft (below) |
 | `<ID>.<TS>.test-specification.md` | the summary for people | Markdown (below) |
 
 `<TS>` is the TS's local label (`TS2`).
@@ -25,7 +25,7 @@ HTD-O 0.2 has no structured slots for factors, KPI definitions or signal binding
   - `test_system`: one line naming the TS-SC (and the candidate's signature, when a generator proposed it); `test_system_ref` → the TS-SC container.
   - `input_parameters`: one entry per test signal and test factor, `"F1: heat demand at ss4, 10–50 kW, 5 levels"`; `input_parameters_ref` → the TS-SC terminals or components they act on.
   - `output_parameters`: one entry per observed signal and KPI variable; `output_parameters_ref` → their measurement points in the TS-SC.
-  - `test_design`: three paragraphs, *Factors* (the factor table as lines), *KPIs* (one line per KPI with expression, aggregations, unit, direction), *Studies* (question, sampling strategy, samples, baseline, result quality). End with `Structured form:` and the names of the DoE configurations and of `<ID>.<TS>.factors.json`.
+  - `test_design`: four paragraphs, *Method*, *Protocol* (one line per event: label, what happens, meaning for the evaluation), *Evaluation* (one line per KPI: period, runs used, result over runs, scope, uncertainty, decision; then one per criterion: what may be concluded and what not), *Variation and runs* (the factors, then the studies: question, sampling strategy, samples, baseline, planned repetitions). End with `Structured form:` and the names of the DoE configurations and of `<ID>.<TS>.factors.json`.
   - `uncertainty_sources`: nuisance factors and control function limitations as text; `uncertainty_sources_ref` → their VA or `htd:UncertaintyFactor` ids.
   - `initial_state`, `state_evolution`, `other_parameters`, `temporal_resolution`, `stopping_criteria`, `rationale` as in step 8.
   - A field deferred: leave it out and list it, with its reason, in the TS's `description`. A field not applicable: `"not applicable: <reason>"`.
@@ -48,13 +48,20 @@ The companion of the DoE configurations. A range, a distribution, a level, a sam
 ```json
 {
   "format": "specify-test/factors",
-  "format_version": "0.3-draft",
+  "format_version": "0.4-draft",
   "test_description": "DHSub.test-description.json",
   "test_specification": "dh:TS2",
   "test_system_ref": "dh:TS2-SC-graph",
   "purpose": {"pois": ["dh:PoI1"], "kinds": ["characterization"], "criteria": ["dh:TCR1"]},
+  "method": "steady-state characterization over demand and ambient temperature; no standard applies",
+  "protocols": [
+    {"id": "steady-point", "kind": "event-driven", "events": [
+      {"label": "start", "when": "0", "what": "demand and ambient temperature set for the run", "meaning": "preparation: reach the steady state"},
+      {"label": "steady", "when": "supply temperature changes by less than 0.2 K over 10 min", "what": "recording starts", "meaning": "KPI1 is calculated from here; never reached: run invalid"},
+      {"label": "end", "when": "steady + 1 h", "what": "recording ends", "meaning": "end of the KPI1 period"}]}
+  ],
   "studies": [
-    {"config": "DHSub.TS2.doe.demand.json", "question": "how the supply temperature depends on demand and ambient temperature",
+    {"config": "DHSub.TS2.doe.demand.json", "protocol": "steady-point", "question": "how the supply temperature depends on demand and ambient temperature",
      "criteria": ["dh:TCR1"], "baseline": "nominal demand, 30 kW", "repetitions": 3}
   ],
   "signals": [
@@ -76,8 +83,14 @@ The companion of the DoE configurations. A range, a distribution, a level, a sam
   "kpis": [
     {"id": "KPI1", "doe": "supply_temperature_deviation_k", "target_metric": "dh:TM1", "expression": "T_supply_meas - T_supply_set",
      "variables": {"T_supply_meas": "dh:TS2.ss3.t1", "T_supply_set": "S:T_supply_set"},
-     "over_time": "RMS over the run, without the first hour", "over_runs": "mean of the repetitions, 95 % CI", "unit": "K",
-     "direction": "lower_is_better", "quality_attribute": ["dh:QA1"]}
+     "over_time": "RMS", "period": ["steady", "end"], "unit": "K", "direction": "lower_is_better", "quality_attribute": ["dh:QA1"],
+     "evaluation": {"runs_used": "valid runs", "over_runs": "mean of the repetitions; quadratic model over demand and ambient temperature",
+                    "scope": {"separate": ["F1", "F2"], "across": ["F4"], "fixed": ["F3"]}, "uncertainty": "95 % CI over repetitions",
+                    "decision": "characterized; no smallest difference named"}}
+  ],
+  "conclusions": [
+    {"criterion": "dh:TCR1", "decided_by": ["KPI1"], "rule": "single KPI", "may_conclude": "deviation over demand and ambient temperature, with its uncertainty",
+     "not_concluded": "other controller gains, transients"}
   ],
   "result_quality": {"confidence": 0.95, "precision": {"KPI1": "0.2 K"},
                      "validity": [{"name": "energy balance error", "limit": "1 %", "then": "do not use the run"}]},
@@ -87,7 +100,11 @@ The companion of the DoE configurations. A range, a distribution, a level, a sam
 
 The keys above, plus `test_case_change_requests` when there are any, are the whole format, at every depth, with the optional keys named below. Text that has no key goes in a `note` on the item it belongs to. `open` lists the open questions that could change a study, a factor or a KPI, and designs that the toolbox cannot express. Other uncertainty sources go in the test description (`uncertainty_sources`).
 
-**Studies**: `config` is the configuration's file name, or `null` when the study has no numeric factor, in any kind of test (then `note` describes its runs). `paired_with` names the other configuration, or a list of them. `repetitions` is a number or `{"min", "max"}` (without `max` when it is open); `stop_rule` (text) when repetitions end, and which runs get fewer or more than the others. `blocks` (text) says what is grouped or kept together, with the random seeds of each repetition. `initial_state` what differs between studies. `note` holds what the runs need outside the toolbox: a rounding rule, runs that are copied, extra readings of the results, the main assumptions of the estimate of what the runs test.
+**Protocols**: `method` states the test method, or the standard it follows with its clause. Each protocol has an `id`, a `kind` (`event-driven`, `time-driven`, `static`) and `events` with `label`, `when`, `what` and `meaning`, in order. A `static` one has an `assumption`. Every study names its `protocol`. A step's time, value or duration that a study varies is named by its factor (`F1`), not by a number.
+
+**Evaluation**: every KPI has a `period` (two event labels, or one for a moment) and an `evaluation` with `runs_used`, `over_runs` (the named method; pseudocode as a list of lines), `scope` (`compared`, `separate`, `across`, `fixed`: factor ids, every factor once), `uncertainty` and `decision`. `conclusions` has one entry per criterion the TS qualifies or contributes to: `decided_by`, `rule`, `may_conclude`, `not_concluded`.
+
+**Studies**: `config` is the configuration's file name, or `null` when the study has no numeric factor, in any kind of test (then `note` describes its runs). `paired_with` names the other configuration, or a list of them. `repetitions` (planned; the Experiment Specification fixes them) is a number or `{"min", "max"}` (without `max` when it is open); `stop_rule` (text) when repetitions end, and which runs get fewer or more than the others. `blocks` (text) says what is grouped or kept together, with the random seeds of each repetition. `initial_state` what differs between studies. `note` holds what the runs need outside the toolbox: a rounding rule, runs that are copied (with the number really run), values that a rule derives and that differ from the configuration's baseline, extra readings of the results, the main assumptions of the estimate of what the runs test.
 
 **Factors**
 - `doe` is `<entity>.<parameter>` in the configurations, or a list (a step's `initial` and `final`; a random input's parameters); `null` for a nuisance that is only recorded. For alternatives that are separate studies, `studies` maps each configuration to its alternative, and `doe` names the parameter that differs, if there is one. An alternative that is one run of a study is named in words (`"the pump, in the run with flow 100 % to 0"`). Two VAs in one factor (net load) are two entries with the same `doe`, each with its own `sets`.
@@ -97,9 +114,9 @@ The keys above, plus `test_case_change_requests` when there are any, are the who
 - `provenance` is `stated_in_source`, `assumed` or `usat` (with `uncertainty_factor`, its id). When parts differ, write `assumed` and add `provenance_note` (`"nominal stated, range assumed"`).
 - `signal` names the signal or signals (a list) that carry the factor.
 
-**Signals** have a `direction` (`in`, `out`, `internal`), `classes` (`test signal`, `observed`, `fixed`, `internal`), a `source` and a `provenance` (`CONTROL-FUNCTION.md`). A fixed signal has `follows` with the id of its factor, or a `value` when it is in no configuration; the others have a `range`, either `[min, max]` or `{"names": […]}`: what the signal can take, not the range a study varies. An unbound signal has a `reason`.
+**Signals** have a `direction` (`in`, `out`, `internal`), `classes` (`test signal`, `observed`, `fixed`, `internal`), a `source` and a `provenance` (`CONTROL-FUNCTION.md`). A signal set by a factor (fixed or varied) may have `follows` with the id of its factor, or a `value` when it is in no configuration; the others have a `range`, either `[min, max]` or `{"names": […]}`: what the signal can take, not the range a study varies. An unbound signal has a `reason`.
 
-**KPIs**: `doe` is the name in `target_metrics`, a list when there is one per consumer or line, `null` for a text-only one. `direction` as in `STEPS.md` step 4 (`higher_is_better`, `lower_is_better`, `target`, `none`, `pass_fail`). `limit` (for `pass_fail`: the condition, as text), `inconclusive_zone` (`[from, to]` in the unit of the limit; for a two-sided limit, the absolute deviation) and `not_applicable` (when the KPI is undefined in a run, and how that run counts) only where step 4 set them.
+**KPIs**: `doe` is the name in `target_metrics`, a list when there is one per consumer or line, `null` for a text-only one. `direction` as in `STEPS.md` step 4 (`higher_is_better`, `lower_is_better`, `target`, `none`, `pass_fail`). `limit` (for `pass_fail`: the condition, as text), `inconclusive_zone` (`[from, to]` in the unit that the limit is stated in; for a two-sided limit, the absolute deviation) and `not_applicable` (when the KPI is undefined in a run, and how that run counts) only where step 5 set them.
 
 **Result quality**: `confidence` is a fraction, or `null` when none is claimed; `precision`, per KPI, the largest half-width of the confidence interval, as text with its unit; `accuracy`, per KPI, the measurement uncertainty it needs; `validity` the rules that make a run or window unusable or stop it early, each with `name`, `limit` (text, or `null` when it is only reported) and `then`.
 
@@ -109,7 +126,7 @@ The keys above, plus `test_case_change_requests` when there are any, are the who
 
 `<ID>.<TS>.test-specification.md`, in the style of `grill-test-case`'s output:
 1. the Test Specification field table (`STEPS.md` step 8), with the TS-SC figure under *Specific Test System*;
-2. the signal binding, factor, KPI and study tables;
+2. the signal binding, factor and KPI tables; then the test design: the method, the event table, the evaluation table with the conclusion per criterion, and the study table;
 3. the candidate comparison, with the chosen candidate and every rejection reason (when a generator ran);
 4. **Open questions**, **Test Case change requests**, **Notes for other Test Specifications** (a condition another TS must share, e.g. the same held supply as its baseline; never a change to that TS), and **Experiment-level notes** (lab, equipment, measurement precision, data storage) for the Experiment Specification.
 
@@ -123,6 +140,7 @@ Install HTD-O's tooling with `pip install "htd-o[schema] @ git+https://github.co
 4. Skill-level checks, always:
    - both export files parse (the configurations as JSON-LD), and every `_ref` and id link resolves;
    - every factor's `where` and every KPI variable is grounded in a TS-SC object;
+   - every study names a protocol, every `period` names events of it, every factor in a `scope` exists, and every criterion has an entry in `conclusions`;
    - every DoE configuration passes the check of `DOE.md`; every parameter in a `variations_dict` and every `target_metrics` name has its entry in `factors.json`, and every test factor is varied in a study;
    - every control function signal is bound or has a reason;
    - every test system requirement is met by the TS-SC, and every role, signal, test factor and target measure is in some item's `covers`;

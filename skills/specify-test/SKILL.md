@@ -1,6 +1,6 @@
 ---
 name: specify-test
-description: Use when a grill-test-case export (an HTD-O test description and its SCM-O configurations) has Test Specification seeds to complete into a full ERIGrid HTD Test Specification, with a concrete test system (TS-SC), the control function's signals bound, factors, KPI definitions and a design intent; optionally checked against a research infrastructure's constraints.
+description: Use when a grill-test-case export (an HTD-O test description and its SCM-O configurations) has Test Specification seeds to complete into a full ERIGrid HTD Test Specification, with a concrete test system (TS-SC), the control function's signals bound, factors, KPI definitions and a test design (protocol, evaluation, runs); optionally checked against a research infrastructure's constraints.
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,8 @@ Interview the user, round by round, to turn one **Test Specification seed** from
 A complete Test Specification has:
 - a concrete **test system** (a TS-SC): one instance of the Test Case's SuT (TC-GSC) with concrete objects, values and connections;
 - the **control function's signals** bound to that test system, when the OuI is a controller;
-- the concrete **factors** (variables, ranges or levels) and the **design intent**;
+- the concrete **factors** (variables, ranges or levels);
+- a **test design**: method, protocol, evaluation, and the variation between runs;
 - a **KPI definition** for each target measure;
 - every field of the Test Specification template, filled, deferred with a reason, or not applicable.
 
@@ -62,13 +63,13 @@ Items the inputs already settle and that pass every check go once under *Accepte
 
 **Keep a round answerable.** Number only the decisions that shape the test: what is varied, against which baseline, how a result is judged, which reading of an ambiguous source holds. Collect the values that only need confirming (settings, ratings, rates, profiles) in **one** question, as a table with a proposed value, its source and what depends on it. If more than about eight decisions are open, ask first those that others depend on, and say what follows. When the user asks for more per round, cover several steps at once: later steps are then drafts that rest on your recommended answers.
 
-**Picking up a session** at a later step: read the notes and files, take settled steps as settled, and print only the tables that this step changes. When the user wants a single step, write that step's files after they confirm (for step 5, the DoE configurations and `factors.json`), and run the checks of `OUTPUT.md` that concern them. If a file of an earlier step is missing, go on and list it as still to do. A go-ahead with a condition ("if it fits in the day, write the files") counts as confirmation when the condition holds and nothing else changed; a new gap in what a criterion tests is a change, so ask. What follows directly from the user's own answers is not; name it in the report.
+**Picking up a session** at a later step: read the notes and files, take settled steps as settled, and print only the tables that this step changes. When the user wants a single step, write that step's files after they confirm (for step 5, the DoE configurations and `factors.json`), and run the checks of `OUTPUT.md` that concern them. If a file of an earlier step is missing, go on and list it as still to do. A go-ahead with a condition ("if it fits in the day, write the files") counts as confirmation when the condition holds and nothing else changed; a new gap in what a criterion tests is a change, so ask. What follows directly from the user's own answers is not, a change request that their wish needs included; name it first in the report. HTD-O validation is needed only when the test description changed.
 
 After every round, print the state: the tables of the steps reached so far (`STEPS.md`), with _(draft)_ on values not yet confirmed, and the TS-SC figure whenever it changed. Then recompute the frontier.
 
 Re-open a settled item when a later answer contradicts it. For example, a test system that cannot reach a factor's range sends you back to step 3, and a missing measurement point sends you back to step 4. That loop is the skill working.
 
-Finding facts is your job: the control function's update rates, standard KPI forms, typical ratings of a role, the user's files. Look them up, and dispatch a sub-agent when it takes digging. Decisions about ranges, values, baselines and result quality belong to the user: put each to them.
+Finding facts is your job: the control function's update rates, standard KPI forms, typical ratings of a role, the user's files. Look them up, and dispatch a sub-agent when it takes digging. Decisions about ranges, values, baselines, result quality and what counts as an outcome belong to the user: put each to them.
 
 **Never change the Test Case.** Its fields, PoIs, criteria, metrics, VAs and QAs are settled. If the Test Specification needs a change there (a missing VA, a metric that cannot be measured), record it as a **Test Case change request** with its reason, and go on with the TS. The user takes it back to `grill-test-case`.
 
@@ -80,7 +81,7 @@ Eight steps, detailed in `STEPS.md` (steps 1–5 and 8) and `TEST-SYSTEM.md` (st
 2. **Signals**: bind each control function input and output to a TC-GSC role and classify it. Skip this step when the OuI is not a controller, and say so.
 3. **Factors**: turn the variability attributes the TS varies into concrete factors and nuisance factors.
 4. **Targets and KPIs**: one KPI definition draft per target measure.
-5. **Test design**: one or a few studies, each with a sampling strategy; baseline and result quality.
+5. **Test design**: the test method in four parts: method, protocol, evaluation, variation and runs (one or a few studies).
 6. **Test system requirements**: what any test system for this TS must offer: roles, couplings, constraints, observability, actuation.
 7. **Test system**: the TS-SC, designed from the requirements, or, with lab constraints, chosen from topology generator candidates (`LAB.md`).
 8. **Complete the Test Specification**: every field.
@@ -92,4 +93,4 @@ Eight steps, detailed in `STEPS.md` (steps 1–5 and 8) and `TEST-SYSTEM.md` (st
 
 ## Done
 
-Show the completed Test Specification (the field table of `STEPS.md` step 8), the TS-SC figure, and the binding, factor and KPI tables, plus the candidate comparison when a generator ran. Ask the user to confirm that they reflect a shared understanding. Only after they confirm, write the files described in [`OUTPUT.md`](OUTPUT.md) and run its checks. One exception: with an RI-SC, the requirements file is the topology request, so write it at the hand-over in step 7, once the user has confirmed the requirements, and say that it is written. End by naming the files, the checks that ran and their results, any Test Case change requests, and the next tool in the chain: the DoE toolbox reads each `<ID>.<TS>.doe.<study>.json` and generates the runs.
+Show the completed Test Specification (the field table of `STEPS.md` step 8), the TS-SC figure, and the binding, factor, KPI, event, evaluation and study tables, plus the candidate comparison when a generator ran. Ask the user to confirm that they reflect a shared understanding. Only after they confirm, write the files described in [`OUTPUT.md`](OUTPUT.md) and run its checks. One exception: with an RI-SC, the requirements file is the topology request, so write it at the hand-over in step 7, once the user has confirmed the requirements, and say that it is written. End by naming the files, the checks that ran and their results, any Test Case change requests, and the next tool in the chain: the DoE toolbox reads each `<ID>.<TS>.doe.<study>.json` and generates the runs.

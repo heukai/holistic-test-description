@@ -1,6 +1,6 @@
 {
   "format": "specify-test/factors",
-  "format_version": "0.3-draft",
+  "format_version": "0.4-draft",
   "test_description": "LightDimmer.test-description.json",
   "test_specification": "ld:TS3",
   "test_system_ref": "ld:TS3-SC-graph",
@@ -16,9 +16,44 @@
       "ld:TCR1b"
     ]
   },
+  "method": "Steady-state measurement at a series of dimming levels, with the same levels for every bulb sample. Pst_LM and its observation interval follow IEC TR 61547-1; no standard is used for the dimming range.",
+  "protocols": [
+    {
+      "id": "level-series",
+      "kind": "event-driven",
+      "events": [
+        {
+          "label": "warm up",
+          "when": "0",
+          "what": "bulb on at the 100 % level until its flux changes by less than 0.5 % over 15 min; dark reading taken before",
+          "meaning": "preparation: the flux no longer depends on the bulb's temperature; the dark reading is subtracted from every flux"
+        },
+        {
+          "label": "set level",
+          "when": "after warm up, or after record end of the level before",
+          "what": "the button is held until the output RMS voltage reaches the level F2",
+          "meaning": "the level that the results are assigned to is the measured one"
+        },
+        {
+          "label": "record start",
+          "when": "set level + 60 s",
+          "what": "flux and light waveform are recorded",
+          "meaning": "KPI1, KPI2 and KPI3 start here"
+        },
+        {
+          "label": "record end",
+          "when": "record start + 10 s for the flux; + the observation interval of IEC TR 61547-1 for the waveform",
+          "what": "recording ends; go to the next lower level, or switch off after the last",
+          "meaning": "the KPIs of this level are complete"
+        }
+      ],
+      "note": "One run is one level. The levels of a sample are run from high to low without switching off, because the button dims first."
+    }
+  ],
   "studies": [
     {
       "config": "LightDimmer.TS3.doe.incandescent.json",
+      "protocol": "level-series",
       "paired_with": "LightDimmer.TS3.doe.led.json",
       "question": "how brightness, dimming range and flicker of the incandescent bulb depend on the dimming level",
       "criteria": [
@@ -31,6 +66,7 @@
     },
     {
       "config": "LightDimmer.TS3.doe.led.json",
+      "protocol": "level-series",
       "paired_with": "LightDimmer.TS3.doe.incandescent.json",
       "question": "how brightness, dimming range and flicker of the LED bulb depend on the dimming level",
       "criteria": [
@@ -194,10 +230,31 @@
         "Phi": "ld:TS3.ss3.t2"
       },
       "over_time": "mean over a 10 s steady window per level",
-      "over_runs": "mean per bulb type at each sampled level, 95 % CI; curve over the level from the meta-model",
       "unit": "lm",
       "direction": "none",
-      "quality_attribute": "ld:QA2"
+      "quality_attribute": "ld:QA2",
+      "period": [
+        "record start",
+        "record end"
+      ],
+      "evaluation": {
+        "runs_used": "valid runs; the repetitions of a sample are averaged first",
+        "over_runs": "mean over the bulb samples at each sampled level; curve over the level from the meta-model",
+        "scope": {
+          "separate": [
+            "F1",
+            "F2"
+          ],
+          "across": [
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "fixed": []
+        },
+        "uncertainty": "95 % CI over the samples (n = 5 per type), not over the repetitions",
+        "decision": "characterized; no smallest difference that matters is named"
+      }
     },
     {
       "id": "KPI2",
@@ -209,11 +266,33 @@
         "Phi_baseline_TS1": "ld:TS1: undimmed flux of the same sample"
       },
       "over_time": "mean over a 10 s steady window",
-      "over_runs": "mean per bulb type at level 0, 95 % CI; curve over the level from the meta-model",
       "unit": "%",
       "direction": "none",
       "quality_attribute": "ld:QA2",
-      "note": "the relative dimming range is the value at level 0"
+      "note": "the relative dimming range is the value at level 0",
+      "period": [
+        "record start",
+        "record end"
+      ],
+      "evaluation": {
+        "runs_used": "valid runs; the repetitions of a sample are averaged first (level 0 for the reported range)",
+        "over_runs": "mean over the bulb samples at level 0; curve over the level from the meta-model",
+        "scope": {
+          "separate": [
+            "F1"
+          ],
+          "across": [
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "fixed": [
+            "F2"
+          ]
+        },
+        "uncertainty": "95 % CI over the samples (n = 5 per type), not over the repetitions; includes the uncertainty of the TS1 baseline",
+        "decision": "characterized; the types differ if p < 0.05 (Welch's t-test over the samples); no smallest difference that matters is named"
+      }
     },
     {
       "id": "KPI3",
@@ -224,10 +303,51 @@
         "light waveform": "ld:TS3.ss3.t2"
       },
       "over_time": "one value per observation interval of IEC TR 61547-1, per level",
-      "over_runs": "mean per bulb type at each sampled level, 95 % CI; curve over the level from the meta-model",
       "unit": "1",
       "direction": "none",
-      "quality_attribute": "ld:QA4"
+      "quality_attribute": "ld:QA4",
+      "period": [
+        "record start",
+        "record end"
+      ],
+      "evaluation": {
+        "runs_used": "valid runs; the repetitions of a sample are averaged first",
+        "over_runs": "mean over the bulb samples at each sampled level; curve over the level from the meta-model",
+        "scope": {
+          "separate": [
+            "F1",
+            "F2"
+          ],
+          "across": [
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "fixed": []
+        },
+        "uncertainty": "95 % CI over the samples (n = 5 per type), not over the repetitions",
+        "decision": "characterized; no smallest difference that matters is named"
+      }
+    }
+  ],
+  "conclusions": [
+    {
+      "criterion": "ld:TCR1b",
+      "decided_by": [
+        "KPI2"
+      ],
+      "rule": "combined with the baselines of ld:TS1 (combination rule of the criterion)",
+      "may_conclude": "dimming range per bulb type, with its uncertainty",
+      "not_concluded": "other bulb models or ratings; bulbs not marked dimmable"
+    },
+    {
+      "criterion": "ld:TCR2",
+      "decided_by": [
+        "KPI3"
+      ],
+      "rule": "single KPI",
+      "may_conclude": "flicker per bulb type and dimming level, with its uncertainty",
+      "not_concluded": "whether the flicker is acceptable: there is no threshold"
     }
   ],
   "result_quality": {

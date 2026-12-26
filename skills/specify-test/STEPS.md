@@ -1,6 +1,6 @@
 # Steps, frontiers, tables
 
-Sources: the ERIGrid HTD guideline (`Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`, Test Specification section) and the Test Specification part of `Templates/ERIGrid2_Test_Description_Template.docx`, in https://github.com/ERIGrid2/holistic-test-description. Steps 6 and 7 are in `TEST-SYSTEM.md`.
+Sources: the ERIGrid HTD guideline (`Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`, Test Specification section) and the Test Specification part of `Templates/ERIGrid_Test_Description_Template.docx` (v2.1), in https://github.com/ERIGrid2/holistic-test-description. Steps 6 and 7 are in `TEST-SYSTEM.md`.
 
 Labels used throughout the session and in all output files. **A label, once shown, keeps its number.** When an item is dropped, its label is retired and not reused, so later rounds and files never renumber (a dropped `CR3` leaves `CR1`, `CR2`, `CR4`).
 - `F1…`: factors;
@@ -15,7 +15,7 @@ Labels used throughout the session and in all output files. **A label, once show
 Validate the inputs (`OUTPUT.md` checks 1–2 on the test description as read, where `htdo` is available). Show:
 - the TS seed with every seed field;
 - the criteria it qualifies (Q), contributes to (C) or is a prerequisite for (P), with their PoIs and the PoI kind;
-- its target measures with their QAs;
+- its target measures with their QAs, and the Test Case's evaluation entries: what decides each criterion, what each metric is compared with, its scope, what follows when a QA is not reached, and the rows of the Evaluation Strategy for its PoIs. When the export has none, propose them in round 1 and record a Test Case change request;
 - the VAs it varies and the TS's cut of the SuT figure;
 - whether lab constraints count (`SKILL.md`, *Inputs*).
 
@@ -34,7 +34,7 @@ Only when the OuI is a controller: its FuI or FuT describes how it **sets an out
 | **fixed** | held at a value during the test (parameters, configuration) | Other parameters; a fixed factor in step 3 |
 | **internal** | read and written inside the OuI only, not reachable by the test | recorded, no binding |
 
-A signal can be both test signal and observed (a setpoint that is also logged): give both classes. An output not bound to any role needs a stated reason: unused in this TS, or internal. When the OuI contains its own actuator (a transformer with its tap changer), bind the output to the OuI itself: it is observed if it can be read from outside, else internal.
+A signal can be both test signal and observed (a setpoint that is also logged): give both classes. An output not bound to any role needs a stated reason: unused in this TS, or internal. Record how an output follows from the inputs (added to the last value, or set directly): it decides which factors can show an effect. When the OuI contains its own actuator (a transformer with its tap changer), bind the output to the OuI itself: it is observed if it can be read from outside, else internal.
 
 When a KPI needs signals of a controller that is **not** the OuI, bind those too, in a second table that names the role they belong to. Its behaviour is held the same in all runs.
 
@@ -81,26 +81,21 @@ Factor table, printed every round from step 3 on:
 
 ## 4. Targets and KPIs
 
-For each of the TS's target measures, write a **KPI definition draft**:
+For each of the TS's target measures, write a **KPI definition draft**: **what** one run yields. How the runs are evaluated is part of the test design (step 5).
 
 - **Expression** over grounded variables: observed signals, terminal quantities, factor values. Name each variable and where it is measured.
 - **Aggregation over time** within a run (mean, max, RMS, integral, time above a limit, settling time…), with the window.
-- **Aggregation over runs** (mean with confidence interval, quantile, worst case…).
-- **Unit** and **direction**: `higher_is_better`, `lower_is_better`, `target` (with the target value), `none` for a characterization metric, which quantifies without better or worse, or `pass_fail` for a verification check that each run passes or fails. A `pass_fail` KPI has a condition as its expression (`off if Phi <= 1 % of Phi(100 %)`), unit `1`, and over runs the share of runs that must pass (`all runs pass`, or a minimum share).
-- **Verdict rules** of a `pass_fail` KPI, where they apply:
-  - *Near the limit*: when the measurement uncertainty matters, an **inconclusive zone** around the limit. An inconclusive run does not count as passed.
-  - *Not applicable*: how a run counts when the KPI is undefined in it (an operation time when the limits were never left). Report how many conditions really tested the criterion.
-  - *A limit that a correct system could fail* (the QA leaves out a delay the test system has): record a change request, judge by the QA as it stands, and mark the results it affects.
+- **Unit** and **direction**: `higher_is_better`, `lower_is_better`, `target` (with the target value), `none` for a characterization metric, which quantifies without better or worse, or `pass_fail` for a verification check that each run passes or fails. A `pass_fail` KPI has a condition as its expression (`off if Phi <= 1 % of Phi(100 %)`), unit `1`, and its limit.
 - **Quality attribute**: the QA of this metric stays on the metric. A KPI can refer to a constraint's margin (e.g. distance to the return temperature limit).
 
-Propose a standard form where one exists (IEC, EN or grid-code definitions, or the control function's own objective). A **rating on a scale** (Likert, ordinal scores) gets a KPI definition too: the questionnaire items as the expression, one rating per item and occasion over time, and an ordinal aggregation over runs (median, IQR, counts per group), never a mean of ranks unless the user asks. Mark a target measure **text-only**, with its reason, only when no expression is possible yet (free-text answers, a measure the Test Case leaves undefined).
+Propose a standard form where one exists (IEC, EN or grid-code definitions, or the control function's own objective). A **rating on a scale** (Likert, ordinal scores) gets a KPI definition too: the questionnaire items as the expression, one rating per item and occasion over time, and, in step 5, an ordinal result over runs (median, IQR, counts per group), never a mean of ranks unless the user asks. Mark a target measure **text-only**, with its reason, only when no expression is possible yet (free-text answers, a measure the Test Case leaves undefined).
 
 KPI table, printed every round from step 4 on:
 
-| KPI | For TM | Expression | Over time | Over runs | Unit | Direction | QA |
-|---|---|---|---|---|---|---|---|
-| KPI1 | TM1 Supply temperature deviation | `T_supply_meas − T_supply_set` | RMS over each 1 h window | mean, 95 % CI | K | lower_is_better | QA1: ≤ 2 K (stated) |
-| KPI2 | TM2 Return temperature | `T_return_meas` | mean over run | max over runs | °C | lower_is_better | QA2: result quality only |
+| KPI | For TM | Expression | Over time | Unit | Direction | QA |
+|---|---|---|---|---|---|---|
+| KPI1 | TM1 Supply temperature deviation | `T_supply_meas − T_supply_set` | RMS over each 1 h window | K | lower_is_better | QA1: ≤ 2 K (stated) |
+| KPI2 | TM2 Return temperature | `T_return_meas` | mean over run | °C | lower_is_better | QA2: result quality only |
 
 A figure that only says whether a run is usable (the share of steps without a solution, an energy balance error) is a **validity figure**, not a KPI: state what happens to the run or window it flags, in both runs of a pair.
 
@@ -108,9 +103,77 @@ A figure that only says whether a run is usable (the share of steps without a so
 
 ## 5. Test design
 
-Write the design as one or a few **studies** in the terms of the DoE toolbox (`DOE.md`). The factors have ranges, distributions or levels; the sampling strategy defines the combinations. Settle for each study:
+The test design is the whole **test method**. It has four parts, and a short test can state all four in one paragraph:
 
-- **Question**: the criteria and target measures it serves.
+| Part | Says |
+|---|---|
+| **a) Method** | the idea of the test in one or two sentences, or the standard it follows |
+| **b) Protocol** | the course of one run, and what each event means for the evaluation |
+| **c) Evaluation** | how the runs become a result, and the result an outcome |
+| **d) Variation and runs** | what varies between runs, and which runs are done |
+
+Draft a) to c) together, before d): they decide which runs are needed. All four can be in the same round, d) as a draft that rests on your recommended a) to c).
+
+### a) Method
+
+When the test follows a standard, name it with the clause. Its protocol and evaluation then apply: state only deviations and what it leaves open. Look for one before proposing a method of your own.
+
+### b) Protocol
+
+What drives a run?
+
+| Kind | Driven by | Events |
+|---|---|---|
+| **event-driven** | steps, ramps, faults, operator actions | the sequence of the test |
+| **time-driven** | data that change by themselves (weather, demand) | `start`, `evaluation start`, `end` |
+| **static** | nothing changes; one steady state per run | condition set, steady (or solved), read |
+
+Every protocol has at least the start and how the initial state is reached, the evaluated period or moment, and the end. Propose further events only where the test has them. A static protocol states its assumption: the result does not depend on what came before.
+
+Event table, printed every round from step 5 on:
+
+| Event | When | What happens | Meaning for the evaluation |
+|---|---|---|---|
+| `start` | 0 | valve at its nominal position, demand held | preparation: reach the steady state |
+| `steady` | supply temperature changes by less than 0.2 K over 10 min | recording starts | reference value of KPI1; without it the run is invalid |
+| `demand up` | `steady` + 10 min | demand steps to F1 | response time is counted from here |
+| `end` | `demand up` + 2 h | recording ends | KPI1 and KPI2 cover `demand up` to `end` |
+
+- *When* is a time, a condition, or a delay after another event. The exact times and values also go in the field *Evolution of system state and test signals*.
+- An event whose meaning is empty is a preparation (say so) or not needed. A KPI whose period no two events delimit cannot be evaluated: add the event.
+- Studies with different courses have a protocol each.
+- A flowchart (ASCII or Mermaid) when the course branches or the user asks.
+
+### c) Evaluation
+
+Evaluation table, one row per KPI, printed every round from step 5 on:
+
+| KPI | Period | Runs used | Result over runs | Scope | Uncertainty | Decision |
+|---|---|---|---|---|---|---|
+| KPI1 | `demand up` to `end` | valid runs | mean of the repetitions | separately per demand level; ambient across | 95 % CI over repetitions, within 0.5 K (QA1) | pass if the upper bound ≤ 2 K, fail if the lower bound > 2 K, else inconclusive |
+
+- KPIs that share their entries share a row; list only what differs.
+- **Period**: between two events of the protocol, or the moment of one.
+- **Runs used**: valid runs only, and for a verification only those that test the criterion. Report how many there were.
+- **Result over runs**: a **named method** (worst case, mean with confidence interval, mean of paired differences, regression, a standard's procedure). When no established method fits, a few lines of pseudocode: inputs, steps, output.
+- **Scope**: from the metric's scope in the Test Case; every factor is *compared* (its levels form a difference), *separate*, *across* or *fixed*.
+- **Uncertainty**: over what it is taken. Repeated measurements of one sample or of one random input are not independent samples: say what counts as one. A result that uses another test's result carries its uncertainty.
+- **Decision**: the rule from result to outcome, one of *pass*, *fail*, *inconclusive*, *characterized*, *not evaluated*.
+  - *Verification*, near the limit: when the measurement uncertainty matters, an **inconclusive zone** around the limit. An inconclusive run does not count as passed.
+  - *Not applicable*: how a run counts when the KPI is undefined in it (an operation time when the limits were never left).
+  - *A limit that a correct system could fail* (the QA leaves out a delay the test system has): record a change request, judge by the QA as it stands, and mark the results it affects.
+  - *Characterization*: the numbers with their uncertainty, and what counts as an effect: the interval excludes zero, or, when the user names a smallest difference that matters, it lies beyond that difference. Ask for that difference, and accept that there is none.
+  - *Many comparisons*: with many conditions, some 95 % intervals exclude zero by chance. Say how many were made, and draw no conclusion from a single one that stands alone.
+  - *Not tested*: a condition in which no run tests the criterion is reported so, never as passed.
+  - *Validation*: who judges, on which evidence, and that the reasons are recorded.
+
+Then, per criterion, one line: the KPIs that decide it and how (from the Test Case), and **what may be concluded and what not** (conditions outside the scope).
+
+### d) Variation and runs
+
+Write it as one or a few **studies** in the terms of the DoE toolbox (`DOE.md`). The factors have ranges, distributions or levels; the sampling strategy defines the combinations. Settle for each study:
+
+- **Question**: the rows of the evaluation table it serves.
 - **Sampling strategy** (`doe_type`) and `samples`, recommended from the purpose and the factors, with the number of runs it gives.
 - **What the runs test**: how many of them really test each criterion, under each condition (`DOE.md`).
 - **Budget**, asked in the first round of this step: the time per run, runs in parallel, total time; for hardware, also what the equipment can take.
@@ -123,7 +186,7 @@ Write the design as one or a few **studies** in the terms of the DoE toolbox (`D
   | verification | the specification's limits |
   | validation | the current practice or a reference controller |
 
-- **Result quality**, from the QAs: confidence level, repetitions per run, minimum number of scenarios or users (validation end criterion), and the accuracy a metric needs. When a QA says "repeat until", settle the rule: when to stop, the most repetitions the budget allows, and what is reported if the limit is still missed.
+- **Result quality**, from the QAs: confidence level, *planned* repetitions per run (the Experiment Specification fixes them), minimum number of scenarios or users (validation end criterion), and the accuracy a metric needs. When a QA says "repeat until", settle the rule: when to stop (at a few planned points, not after every run), the most repetitions the budget allows, and what is reported if the limit is still missed.
 
 Study table, printed every round from step 5 on:
 
@@ -133,7 +196,11 @@ Study table, printed every round from step 5 on:
 
 When the user asks for particular combinations, find the strategy or the split into studies that gives them. What the toolbox cannot express is an open point, not a run list.
 
-*Done:* every test factor is varied in at least one study, or its alternatives are studies of their own; every criterion gets a result for each condition it asks for, from runs that really test it, or the user has accepted the gap; every study has a strategy that accepts its factor forms, and the baseline and result quality are stated.
+**Iterative designs.** When the next runs are to be chosen from the results so far, the studies are the first batch. State the model, the rule for choosing the next runs, the largest number of runs and the stopping rule. The DoE toolbox does not do this: record it under `open`.
+
+**Check back** once d) is drafted: do the runs deliver every row of the evaluation table, with the required uncertainty? If not, change the design, or narrow the conclusion with the user. The whole test design, evaluation included, is fixed before the first run.
+
+*Done:* the method is stated; every event has a meaning and every KPI a period; every KPI has a complete row in the evaluation table and every criterion its conclusion and limits; every test factor is varied in at least one study, or its alternatives are studies of their own; every criterion gets a result for each condition it asks for, from runs that really test it, or the user has accepted the gap; every study has a strategy that accepts its factor forms, and the baseline and result quality are stated.
 
 ## 8. Complete the Test Specification
 
@@ -145,15 +212,15 @@ Fill every template field, after step 7. Field table, printed in this step and i
 | Title of Test | `name` | the seed's subject, sharpened if the steps changed it |
 | Test Rationale | `rationale` | why this TS exists in the Qualification Strategy, plus, when the generator proposed candidates, the chosen one and why |
 | Specific Test System | `test_system`, `test_system_ref` | the TS-SC: figure and container (step 7) |
-| Target measures | `target_measures` | unchanged; KPI definitions in `test_design` |
+| Target measures | `target_measures` | unchanged; the KPI definitions (step 4) are in the summary and `factors.json` |
 | Input and output parameters | `input_parameters(_ref)`, `output_parameters(_ref)` | inputs: test signals and test factors with their bindings; outputs: observed signals and KPI variables with their measurement points |
-| Test Design | `test_design`, `varies_attribute` | factors (step 3), KPI definitions (step 4), studies (step 5), as text |
+| Test Design | `test_design`, `varies_attribute` | the four parts of step 5 as text: method, protocol, evaluation, variation and runs, with the factors (step 3) and KPIs (step 4) they use |
 | Initial system state | `initial_state` | operating point at the start of a run, from the baseline and the fixed factors |
-| Evolution of system state and test signals | `state_evolution` | how test signals and factors change during a run (profile, steps), from steps 2–3 |
+| Evolution of system state and test signals | `state_evolution` | the times and values of the protocol's events, by their labels: how test signals and factors change during a run (profile, steps) |
 | Other parameters | `other_parameters` | fixed signals and fixed factors, with values; the model version for an AI controller |
 | Temporal resolution | `temporal_resolution` | at least as fine as the fastest relevant update rate of a bound signal (sampling at that rate or faster) and fine enough for every KPI's time aggregation; state both |
 | Source of uncertainty | `uncertainty_sources(_ref)` | nuisance factors (their VAs or uncertainty factors) and the control function's limitations |
-| Suspension / Stopping criteria | `stopping_criteria` | QA thresholds that end a run, safety limits of the SuT and of the TS-SC (constraints of step 6), the result-quality end criterion |
+| Suspension / Stopping criteria | `stopping_criteria` | (a) when a run is invalid or interrupted: validity rules, safety limits of the SuT and of the TS-SC (constraints of step 6); (b) when enough runs have been done: the required quality is reached, or the budget is used |
 
 Every factor, KPI variable and signal binding is grounded in the TS-SC (step 7). Version `1.0` (test design). Recommend status `draft` as long as an open question or an assumed value could still change a factor, a KPI or a limit, and `settled` only when none could; the user decides.
 

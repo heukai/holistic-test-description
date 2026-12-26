@@ -1,6 +1,6 @@
 # Proposal: evaluation in the HTD template and guideline
 
-Status: **draft 3, for review**. Draft 2 takes up the owner's correction that the test design is the whole test method, protocol and evaluation included (section 3). Nothing in `Templates/` or `Guidelines/` has been changed. Basis: Holistic Test Description Template v2.1 (`Templates/ERIGrid_Test_Description_Template`), Guideline v2.0 with uncertainty, both of 16 May 2025, and the Extended Guideline for Qualification Strategy of 29 May 2019. Text marked **new** is added; everything else keeps its present wording.
+Status: **draft 3**; built into the skills on 2026-12-26 and tried on two cases (`../skill-specs/2026-12-26-evaluation-tests.md`). Draft 2 takes up the owner's correction that the test design is the whole test method, protocol and evaluation included (section 3). Nothing in `Templates/` or `Guidelines/` has been changed. Basis: Holistic Test Description Template v2.1 (`Templates/ERIGrid_Test_Description_Template`), Guideline v2.0 with uncertainty, both of 16 May 2025, and the Extended Guideline for Qualification Strategy of 29 May 2019. Text marked **new** is added; everything else keeps its present wording.
 
 ## Idea
 
@@ -220,7 +220,7 @@ The *italic* entries are real questions for this example. Whether repetitions co
 | test protocol | `state_evolution`, as text; structured events are planned for 0.3 |
 | meaning of an event for the evaluation | no place, and not in the planned event format |
 
-The skills would follow the agreed wording: the evaluation strategy in `grill-test-case`, the four parts of the test design in `specify-test`, with protocol and evaluation settled together before the runs. `grill-test-case` cites the older template file (`ERIGrid2_Test_Description_Template.docx`), which lacks the v2.1 fields for uncertainty analysis and data sets, and should move to v2.1.
+The skills follow this wording: the evaluation strategy in `grill-test-case`, the four parts of the test design in `specify-test`, with protocol and evaluation settled together before the runs. `grill-test-case` now follows template v2.1.
 
 ## 8. Decisions
 

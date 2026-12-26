@@ -23,6 +23,8 @@ Ask which situation the user is in, unless their material makes it obvious:
 - **From an experiment**: the material is an experiment already run or set up (a dataset, lab configuration files, a test report). Everything in it is described as the lab set it up, so start with **phase 0**: the bottom-up lift in `CONFIGURATIONS.md` (E-SC → classification → TS-SC → TC-GSC). The resulting TC-GSC is the SuT for phase 1. Mark the description as retrospective when the experiment has already run.
 - **Mixed draft**: a filled template that already holds a Test Case, Test Specifications and perhaps an Experiment Specification, for a test that has **not** run. Go top-down with the Test Case fields, and take its Test Specifications as candidates for phase 2, as in bottom-up. A planned lab setup does not start phase 0: keep what the draft says about it as an Experiment Specification seed (`EXPORT.md`). Keep the draft's own names for its Test Specifications in their rationale ("continues 01.01 of the draft"), since the labels here are `TS1…`.
 
+- **An older export**: a Test Case that this skill exported before, to be extended or brought up to the current version. Read its files, run every check, and show in round 1 only what fails or is missing, each as a question with a recommended answer; settled fields are listed in one line. Keep labels, ids and later work that is already in the files (a TS-SC from `specify-test`). Raise the minor `version` and set the `date`; leave `created` as it is. Write the files that the user has: without a Markdown file, name the criteria each prerequisite TS serves in its `rationale`.
+
 In every situation, apply the classification rule of `CONFIGURATIONS.md` whenever an element of a lab, a platform or a piece of equipment comes up: it becomes a role in the SuT, or an RI component parked for the Experiment Specification.
 
 If the user supplies a draft (a filled `.docx`, notes, a paper, a system diagram), pre-fill every field you can. Run the focus checks on draft values from round 1: a draft field that passes every check is listed once under *Accepted unless you object*; a draft field that fails one becomes a question once the fields it depends on are settled. Until then, show it as _(draft)_ with a word on what is wrong. In round 1 that usually means the Narrative, the OuI and the SuT; a mostly filled draft can settle the OuI and SuT in the same round.
@@ -41,9 +43,11 @@ Map the work as a **design tree**: each field hangs off the fields it depends on
 ❓ **Q2** - ...
 ```
 
-After every round, print the current state: the Test Case table (settled values, _(draft)_ values, `—` for empty), the SuT figure whenever it changed, and, once phase 2 has started, the **mapping matrix** from `QUALIFICATION.md`. Then recompute the frontier.
+After every round, print the current state: the Test Case table (settled values, _(draft)_ values, `—` for empty), the SuT figure whenever it changed, and, once phase 2 has started, the **mapping matrix** and the **Evaluation Strategy** table from `QUALIFICATION.md`. Then recompute the frontier.
 
 When the user asks for more per round, cover several fields at once: the later ones are then drafts that rest on your recommended answers, and change with them. Say so.
+
+When an answer has a consequence that the user may not see (a criterion that nothing judges any more, a conclusion that becomes narrower), say so next to the updated state, before writing files.
 
 Re-open a settled field whenever a later answer contradicts it. Phase 2 regularly sends you back: a TCR that two Test Specifications must combine to qualify, or a SuT component that needs characterizing first, adds a TCR or PoI to the Test Case. That loop is the skill working.
 
@@ -59,8 +63,8 @@ Fill the fields in `TEMPLATE.md` order, except the Qualification Strategy. That 
 
 ## Phase 2: Qualification Strategy
 
-Work through the steps in `QUALIFICATION.md`. Done when every mapping check passes: every TCR qualified by named Test Specifications or explicitly deferred, every Test Specification outlined, dependencies and sequencing stated.
+Work through the steps in `QUALIFICATION.md`. Done when every mapping check passes: every TCR qualified by named Test Specifications or explicitly deferred, every Test Specification outlined, the Evaluation Strategy complete for every PoI, dependencies and sequencing stated.
 
 ## Done
 
-Show the final Test Case, mapping matrix and Test Specification outlines, and ask the user to confirm they reflect a shared understanding. If they confirm without looking at it, write the files, and list in your report what they have not seen (seeds and values you added while writing). Only after they confirm, write the Markdown output described in [`HANDOFF.md`](HANDOFF.md) and, beside it, the machine-readable export described in [`EXPORT.md`](EXPORT.md): an HTD-O test description (JSON) and its SCM-O configurations (JSON-LD). Those two files are what later steps and tools read; end by naming them.
+Show the final Test Case, mapping matrix, Evaluation Strategy and Test Specification outlines, and ask the user to confirm they reflect a shared understanding. If they confirm without looking at it, write the files, and list in your report what they have not seen (seeds and values you added while writing). Only after they confirm, write the Markdown output described in [`HANDOFF.md`](HANDOFF.md) and, beside it, the machine-readable export described in [`EXPORT.md`](EXPORT.md): an HTD-O test description (JSON) and its SCM-O configurations (JSON-LD). Those two files are what later steps and tools read; end by naming them.

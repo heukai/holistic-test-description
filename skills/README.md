@@ -4,8 +4,8 @@ Agent skills that help write ERIGrid Holistic Test Descriptions (HTD) together w
 
 | Skill | What it does |
 |---|---|
-| [`grill-test-case`](grill-test-case/SKILL.md) | Interviews you round by round to fill in a **Test Case**, top-down from a goal or bottom-up from an experiment (lifting the lab setup, E-SC, to the System under Test, TC-GSC): System under Test with a figure first, then typed PoIs, test criteria, metrics, variability and quality attributes. It then builds the **Qualification Strategy**: a mapping of every PoI and Test Criterion to outlined **Test Specifications**, with dependencies and sequencing. Output: one Markdown file with the Test Case, the mapping and seeded Test Specification templates, plus the same content machine-readable: an HTD-O test description (JSON, in the [HTD-O](https://github.com/ERIGrid2/holistic-test-description/tree/master/HTD-O) test-description schema) and its system configurations (SCM-O JSON-LD). |
-| [`specify-test`](specify-test/SKILL.md) | **Draft**, tested in interviews on LightDimmer, an on-load tap changer (TC01) and the Multi-Energy Networks benchmark (MENB). Takes one Test Specification seed from a `grill-test-case` export and completes the **Test Specification**, round by round, without needing a lab: binds the control function's signals to the test system (from any source that describes them), turns variability attributes into concrete factors, drafts a KPI definition per target measure, states the design intent, and writes the test system's requirements and the concrete test system (TS-SC). Lab constraints are optional: lab types give a requirement profile, and one lab's configuration (RI-SC) lets a topology generator propose candidates. Output: the test description and configurations updated (TS completed, TS-SC), the test system requirements, the test design as configurations of the [ERIGrid DoE toolbox](https://github.com/ERIGrid2/toolbox_doe_sa), and a companion file with their links to the Test Specification. Tools are named by role; their commands come from a local tool profile. |
+| [`grill-test-case`](grill-test-case/SKILL.md) | Interviews you round by round to fill in a **Test Case**, top-down from a goal or bottom-up from an experiment (lifting the lab setup, E-SC, to the System under Test, TC-GSC): System under Test with a figure first, then typed PoIs, test criteria, metrics, variability and quality attributes. It then builds the **Qualification Strategy**: a mapping of every PoI and Test Criterion to outlined **Test Specifications**, with dependencies and sequencing, and an **Evaluation Strategy**: how the criteria answer each PoI and what may be concluded. Output: one Markdown file with the Test Case, the mapping and seeded Test Specification templates, plus the same content machine-readable: an HTD-O test description (JSON, in the [HTD-O](https://github.com/ERIGrid2/holistic-test-description/tree/master/HTD-O) test-description schema) and its system configurations (SCM-O JSON-LD). |
+| [`specify-test`](specify-test/SKILL.md) | **Draft**, tested in interviews on LightDimmer, an on-load tap changer (TC01) and the Multi-Energy Networks benchmark (MENB). Takes one Test Specification seed from a `grill-test-case` export and completes the **Test Specification**, round by round, without needing a lab: binds the control function's signals to the test system (from any source that describes them), turns variability attributes into concrete factors, drafts a KPI definition per target measure, settles the test design (method, protocol, evaluation, variation and runs), and writes the test system's requirements and the concrete test system (TS-SC). Lab constraints are optional: lab types give a requirement profile, and one lab's configuration (RI-SC) lets a topology generator propose candidates. Output: the test description and configurations updated (TS completed, TS-SC), the test system requirements, the test design as configurations of the [ERIGrid DoE toolbox](https://github.com/ERIGrid2/toolbox_doe_sa), and a companion file with their links to the Test Specification. Tools are named by role; their commands come from a local tool profile. |
 
 ## Install
 
@@ -70,7 +70,7 @@ skills/                # the plugin: only this folder is copied on install
   grill-test-case/
     SKILL.md           # the interview process
     TEMPLATE.md        # Test Case fields, order, SuT figure, focus checks
-    QUALIFICATION.md   # Qualification Strategy steps, notation, mapping
+    QUALIFICATION.md   # Qualification Strategy steps, notation, mapping, Evaluation Strategy
     CONFIGURATIONS.md  # TC-GSC / TS-SC / E-SC / RI-SC levels, role vs RI component, bottom-up lift
     HANDOFF.md         # output format and Test Specification seeds
     EXPORT.md          # machine-readable export: HTD-O test description (JSON) + SCM-O configurations (JSON-LD)
@@ -79,11 +79,11 @@ skills/                # the plugin: only this folder is copied on install
     examples/LightDimmer.configurations.jsonld   # worked export: TC-GSC sketch
   specify-test/        # draft
     SKILL.md           # inputs, modes, rounds, steps
-    STEPS.md           # signals, factors, KPIs, design intent, TS field table
+    STEPS.md           # signals, factors, KPIs, test design, TS field table
     CONTROL-FUNCTION.md  # reading a control function from any source; AI-based controllers
     TEST-SYSTEM.md     # test system requirements and the TS-SC
     LAB.md             # optional lab constraints: RI-GSC profile, RI-SC generator candidates, ES seed
-    DOE.md             # test design as DoE toolbox configurations: factor forms, sampling strategies, studies
+    DOE.md             # variation and runs as DoE toolbox configurations: factor forms, sampling strategies, studies
     OUTPUT.md          # files, field mapping, factors.json, checks
     examples/          # worked example: LightDimmer TS3 completed (test description, TS-SC, requirements, factors, summary)
 HTD-O/                 # the ontology, schema and htdo tooling the export follows (not part of the plugin)
