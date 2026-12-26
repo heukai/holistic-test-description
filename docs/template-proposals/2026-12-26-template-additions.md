@@ -17,8 +17,14 @@ Marked in yellow in [`ERIGrid_Test_Description_Template_v2.2-proposal.docx`](ERI
 
 ## Guideline
 
+Marked in yellow in [`ERIGrid_HTD_Guideline_v2.1-proposal.docx`](ERIGrid_HTD_Guideline_v2.1-proposal.docx), converted from the guideline v2.0 with uncertainty (its red text marks the uncertainty fields and is unchanged).
+
 | Where | Add |
 |---|---|
-| Step-by-step approach, step 3 | Draft the evaluation before choosing the runs; fix it before the first run. |
-| Quality Attributes | *Inconclusive* is a valid outcome. For a characterization, the smallest difference that matters is optional. |
-| Test Design | Steps are not required: a test driven by data has a start, an evaluated period and an end. |
+| Step-by-step approach, step 3 | New item d: draft the evaluation of each criterion before choosing the runs; fix it before the first run. *Inconclusive* is a valid outcome. |
+| Top-down and bottom-up approach | How do the test criteria answer each PoI? → draft the Evaluation Strategy |
+| Test criteria, target metrics, quality attributes | The deciding metrics; the conditions that need a separate result; what is concluded if a quality attribute is not reached, and the smallest difference that matters, if there is one |
+| Qualification Strategy | Sub-heading **Evaluation Strategy** with an explanation and an example table |
+| Test Design | The four parts explained. Steps are not required: a test driven by data has a start, an evaluated period and an end |
+| Evolution of system state, stopping criteria | As in the template, in full sentences |
+| Experimental Design | Record deviations from the planned evaluation, and whether they were decided before or after the results were known |
