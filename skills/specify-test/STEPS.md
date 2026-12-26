@@ -108,7 +108,7 @@ The test design is the whole **test method**. It has four parts, and a short tes
 | Part | Says |
 |---|---|
 | **a) Method** | the idea of the test in one or two sentences, or the standard it follows |
-| **b) Protocol** | the course of one run, and what each event means for the evaluation |
+| **b) Protocol** | the course of one run, and the relevance of each event for the evaluation |
 | **c) Evaluation** | how the runs become a result, and the result an outcome |
 | **d) Variation and runs** | what varies between runs, and which runs are done |
 
@@ -132,7 +132,7 @@ Every protocol has at least the start and how the initial state is reached, the 
 
 Event table, printed every round from step 5 on:
 
-| Event | When | What happens | Meaning for the evaluation |
+| Event | When | What happens | Relevance for the evaluation |
 |---|---|---|---|
 | `start` | 0 | valve at its nominal position, demand held | preparation: reach the steady state |
 | `steady` | supply temperature changes by less than 0.2 K over 10 min | recording starts | reference value of KPI1; without it the run is invalid |
@@ -140,7 +140,7 @@ Event table, printed every round from step 5 on:
 | `end` | `demand up` + 2 h | recording ends | KPI1 and KPI2 cover `demand up` to `end` |
 
 - *When* is a time, a condition, or a delay after another event. The exact times and values also go in the field *Evolution of system state and test signals*.
-- An event whose meaning is empty is a preparation (say so) or not needed. A KPI whose period no two events delimit cannot be evaluated: add the event.
+- An event without relevance for the evaluation is a preparation (say so) or not needed. A KPI whose period no two events delimit cannot be evaluated: add the event.
 - Studies with different courses have a protocol each.
 - A flowchart (ASCII or Mermaid) when the course branches or the user asks.
 
@@ -200,7 +200,7 @@ When the user asks for particular combinations, find the strategy or the split i
 
 **Check back** once d) is drafted: do the runs deliver every row of the evaluation table, with the required uncertainty? If not, change the design, or narrow the conclusion with the user. The whole test design, evaluation included, is fixed before the first run.
 
-*Done:* the method is stated; every event has a meaning and every KPI a period; every KPI has a complete row in the evaluation table and every criterion its conclusion and limits; every test factor is varied in at least one study, or its alternatives are studies of their own; every criterion gets a result for each condition it asks for, from runs that really test it, or the user has accepted the gap; every study has a strategy that accepts its factor forms, and the baseline and result quality are stated.
+*Done:* the method is stated; every event has its relevance stated and every KPI a period; every KPI has a complete row in the evaluation table and every criterion its conclusion and limits; every test factor is varied in at least one study, or its alternatives are studies of their own; every criterion gets a result for each condition it asks for, from runs that really test it, or the user has accepted the gap; every study has a strategy that accepts its factor forms, and the baseline and result quality are stated.
 
 ## 8. Complete the Test Specification
 

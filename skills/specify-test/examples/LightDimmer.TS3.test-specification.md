@@ -65,7 +65,7 @@ There is no control function description for the dimmer. The signals are read fr
 
 **Protocol** (event-driven; one run is one level; the levels of a sample are run from high to low without switching off):
 
-| Event | When | What happens | Meaning for the evaluation |
+| Event | When | What happens | Relevance for the evaluation |
 |---|---|---|---|
 | `warm up` | 0 | bulb on at the 100 % level until its flux changes by less than 0.5 % over 15 min; dark reading taken before | preparation: the flux no longer depends on the bulb's temperature; the dark reading is subtracted from every flux |
 | `set level` | after warm up, or after record end of the level before | the button is held until the output RMS voltage reaches the level F2 | the level that the results are assigned to is the measured one |

@@ -26,25 +26,25 @@
           "label": "warm up",
           "when": "0",
           "what": "bulb on at the 100 % level until its flux changes by less than 0.5 % over 15 min; dark reading taken before",
-          "meaning": "preparation: the flux no longer depends on the bulb's temperature; the dark reading is subtracted from every flux"
+          "relevance": "preparation: the flux no longer depends on the bulb's temperature; the dark reading is subtracted from every flux"
         },
         {
           "label": "set level",
           "when": "after warm up, or after record end of the level before",
           "what": "the button is held until the output RMS voltage reaches the level F2",
-          "meaning": "the level that the results are assigned to is the measured one"
+          "relevance": "the level that the results are assigned to is the measured one"
         },
         {
           "label": "record start",
           "when": "set level + 60 s",
           "what": "flux and light waveform are recorded",
-          "meaning": "KPI1, KPI2 and KPI3 start here"
+          "relevance": "KPI1, KPI2 and KPI3 start here"
         },
         {
           "label": "record end",
           "when": "record start + 10 s for the flux; + the observation interval of IEC TR 61547-1 for the waveform",
           "what": "recording ends; go to the next lower level, or switch off after the last",
-          "meaning": "the KPIs of this level are complete"
+          "relevance": "the KPIs of this level are complete"
         }
       ],
       "note": "One run is one level. The levels of a sample are run from high to low without switching off, because the button dims first."

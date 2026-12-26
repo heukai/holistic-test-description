@@ -1,6 +1,6 @@
 # Proposal: evaluation in the HTD template and guideline
 
-Status: **draft 3**; built into the skills on 2026-12-26 and tried on two cases (`../skill-specs/2026-12-26-evaluation-tests.md`). Draft 2 takes up the owner's correction that the test design is the whole test method, protocol and evaluation included (section 3). Nothing in `Templates/` or `Guidelines/` has been changed. Basis: Holistic Test Description Template v2.1 (`Templates/ERIGrid_Test_Description_Template`), Guideline v2.0 with uncertainty, both of 16 May 2025, and the Extended Guideline for Qualification Strategy of 29 May 2019. Text marked **new** is added; everything else keeps its present wording.
+Status: **draft 3**, the background to the short list in [`2026-12-26-template-additions.md`](2026-12-26-template-additions.md); built into the skills on 2026-12-26 and tried on two cases (`../skill-specs/2026-12-26-evaluation-tests.md`). Draft 2 takes up the owner's correction that the test design is the whole test method, protocol and evaluation included (section 3). Nothing in `Templates/` or `Guidelines/` has been changed. Basis: Holistic Test Description Template v2.1 (`Templates/ERIGrid_Test_Description_Template`), Guideline v2.0 with uncertainty, both of 16 May 2025, and the Extended Guideline for Qualification Strategy of 29 May 2019. Text marked **new** is added; everything else keeps its present wording.
 
 ## Idea
 
@@ -58,7 +58,7 @@ The present Table 2 (Experiment Specifications) becomes Table 3.
 
 ## 3. Test Specification
 
-**Test Design is the encompassing field.** It defines the test method. A method that follows a standard often brings its evaluation with it, and an event in a protocol has no purpose without its meaning for the evaluation. So the two are not separated, and "decision criteria" stay here.
+**Test Design is the encompassing field.** It defines the test method. A method that follows a standard often brings its evaluation with it, and an event in a protocol has no purpose without its relevance for the evaluation. So the two are not separated, and "decision criteria" stay here.
 
 | Field | Present guideline text | Proposed addition |
 |---|---|---|
@@ -73,9 +73,9 @@ They are sub-headings, not new fields. A short test can cover all four in one pa
 
 **a) Method.** The idea of the test in one or two sentences. If it follows a standard, name the standard and the clause. Its protocol and evaluation then apply, and only deviations and what it leaves open are described.
 
-**b) Test protocol.** The course of one run, in events, in time, or both (see *Events and time* below). Each event has a short label, and **says what it means for the evaluation**. For a test driven by events:
+**b) Test protocol.** The course of one run, in events, in time, or both (see *Events and time* below). Each event has a short label, and **states its relevance for the evaluation**. For a test driven by events:
 
-| Event | What happens | Meaning for the evaluation |
+| Event | What happens | Relevance for the evaluation |
 |---|---|---|
 | `start` | system settled at the nominal value | reference value; the run is valid only if it is steady |
 | `step up` | the input rises in one step | response time and overshoot are taken from here |
@@ -84,13 +84,13 @@ They are sub-headings, not new fields. A short test can cover all four in one pa
 
 A test need not consist of steps. A run can follow environmental data and give one value for the whole period, repeated for different parameter values. Its events are few, but they still decide the result:
 
-| Event | What happens | Meaning for the evaluation |
+| Event | What happens | Relevance for the evaluation |
 |---|---|---|
 | `start` | initial state set; the inputs begin to follow the weather and demand data | not evaluated yet: the initial state still has an influence |
 | `evaluation start` | the influence of the initial state has faded | the evaluated period begins |
 | `end` | the data set ends | the evaluated period ends; the metric is calculated over it |
 
-An event that means nothing for the evaluation is either a preparation (say so) or not needed. A metric without an event or a period cannot be evaluated.
+An event without relevance for the evaluation is either a preparation (say so) or not needed. A metric without an event or a period cannot be evaluated.
 
 **c) Evaluation.** For each target measure:
 
@@ -146,7 +146,7 @@ A check without any condition that is set and observed (reviewing a document, a 
 
 ### Free text or formal protocol
 
-Both are valid, and the four parts are the same. For the formal version, a format with two tables is in preparation for HTD-O 0.3: **labels** (when: a time, a condition, or a delay after another label, with a tolerance) and **changes** (label, object and quantity, kind of change, value, duration). It covers what happens and when, for time-driven tests as well: following a data set is one change. The *meaning for the evaluation* and the phases in part c) refer to the same labels, so no time is written twice.
+Both are valid, and the four parts are the same. For the formal version, a format with two tables is in preparation for HTD-O 0.3: **labels** (when: a time, a condition, or a delay after another label, with a tolerance) and **changes** (label, object and quantity, kind of change, value, duration). It covers what happens and when, for time-driven tests as well: following a data set is one change. The *relevance for the evaluation* and the phases in part c) refer to the same labels, so no time is written twice.
 
 ## 4. Experiment Specification
 
@@ -185,7 +185,7 @@ From the public example. Entries in *italics* are not in it today; they show wha
 
 *Method:* functional test with instruments; no standard applies. *One run:*
 
-| Event | What happens | Meaning for the evaluation |
+| Event | What happens | Relevance for the evaluation |
 |---|---|---|
 | *`set level`* | *dimmer on, dimmed to the level under test, light steady* | *brightness before switch-off: the reference of this run* |
 | *`off`* | *single tap* | *the light must go out; a run where it stays on fails* |
@@ -218,7 +218,7 @@ The *italic* entries are real questions for this example. Whether repetitions co
 | criteria → PoI, conclusion and limits | only in the text of the Qualification Strategy |
 | comparison, scope, result over runs, decision | only in the text of `test_design` |
 | test protocol | `state_evolution`, as text; structured events are planned for 0.3 |
-| meaning of an event for the evaluation | no place, and not in the planned event format |
+| relevance of an event for the evaluation | no place, and not in the planned event format |
 
 The skills follow this wording: the evaluation strategy in `grill-test-case`, the four parts of the test design in `specify-test`, with protocol and evaluation settled together before the runs. `grill-test-case` now follows template v2.1.
 
@@ -232,4 +232,4 @@ The skills follow this wording: the evaluation strategy in `grill-test-case`, th
 | E4 | Smallest difference that matters is optional | agreed |
 | E5 | *Inconclusive* is an official outcome | agreed |
 | E6 | Does the test protocol need a field of its own? | agreed: no, a sub-heading of *Test Design*. *Evolution of system state and test signals* keeps the times and values. Steps are not required; the protocol states at least start, evaluated period or moment, and end |
-| E7 | Should the event format get a place for the meaning of an event? | **open.** Recommendation: yes, an optional text on the label, and phases in the evaluation that run from label to label |
+| E7 | Should the event format get a place for the relevance of an event? | agreed: yes, an optional text on the label, named *relevance*. Phases in the evaluation run from label to label |
