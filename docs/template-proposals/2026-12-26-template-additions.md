@@ -1,5 +1,7 @@
 # What to add to the HTD template (v2.1 → v2.2)
 
+Wording accepted by the owner on 2026-12-31. Clean versions without highlighting are in [`clean/`](clean/).
+
 Marked in yellow in [`ERIGrid_Test_Description_Template_v2.2-proposal.docx`](ERIGrid_Test_Description_Template_v2.2-proposal.docx). Nothing is removed or reworded; only the present Table 2 becomes Table 3. Background: [`2026-12-25-evaluation-strategy.md`](2026-12-25-evaluation-strategy.md).
 
 ## Template

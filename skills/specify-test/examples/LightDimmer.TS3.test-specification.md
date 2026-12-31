@@ -63,7 +63,7 @@ There is no control function description for the dimmer. The signals are read fr
 
 **Method.** Steady-state measurement at a series of dimming levels, with the same levels for every bulb sample. Pst_LM and its observation interval follow IEC TR 61547-1; no standard is used for the dimming range.
 
-**Protocol** (event-driven; one run is one level; the levels of a sample are run from high to low without switching off, so `start`, `light on` and `warm` happen once per sample):
+**Test protocol** (event-driven; one run is one level; the levels of a sample are run from high to low without switching off, so `start`, `light on` and `warm` happen once per sample):
 
 | Event | When | What happens | Relevance for the evaluation |
 |---|---|---|---|

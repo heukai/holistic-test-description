@@ -12,7 +12,7 @@ A complete Test Specification has:
 - a concrete **test system** (a TS-SC): one instance of the Test Case's SuT (TC-GSC) with concrete objects, values and connections;
 - the **control function's signals** bound to that test system, when the OuI is a controller;
 - the concrete **factors** (variables, ranges or levels);
-- a **test design**: method, protocol, evaluation, and the variation between runs;
+- a **test design**: method, test protocol, evaluation, and the variation between runs;
 - a **KPI definition** for each target measure;
 - every field of the Test Specification template, filled, deferred with a reason, or not applicable.
 
@@ -81,7 +81,7 @@ Eight steps, detailed in `STEPS.md` (steps 1–5 and 8) and `TEST-SYSTEM.md` (st
 2. **Signals**: bind each control function input and output to a TC-GSC role and classify it. Skip this step when the OuI is not a controller, and say so.
 3. **Factors**: turn the variability attributes the TS varies into concrete factors and nuisance factors.
 4. **Targets and KPIs**: one KPI definition draft per target measure.
-5. **Test design**: the test method in four parts: method, protocol, evaluation, variation and runs (one or a few studies).
+5. **Test design**: the test method in four parts: method, test protocol, evaluation, variation and runs (one or a few studies).
 6. **Test system requirements**: what any test system for this TS must offer: roles, couplings, constraints, observability, actuation.
 7. **Test system**: the TS-SC, designed from the requirements, or, with lab constraints, chosen from topology generator candidates (`LAB.md`).
 8. **Complete the Test Specification**: every field.

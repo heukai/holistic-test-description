@@ -44,7 +44,7 @@ Below the matrix, list decomposition dependencies and the sequencing line.
 Print after every phase 2 round, below the matrix.
 
 ```
-| PoI | Decided by (criteria → tests) | Combination rule | Possible conclusion, and its limits | If a criterion fails or is inconclusive |
+| PoI | Decided by (criteria → tests) | Combination rule | Conclusion and its limits | If failed or inconclusive |
 |---|---|---|---|---|
 | PoI1 Verify … | TCR1 → TS1; TCR2 → (TS2 && TS3) | all criteria pass | "meets the limits under the tested conditions", not beyond them | the tests that wait; repeat, extend, or report as open |
 | PoI2 Characterize … | TCR3 → TS4 | none: reported side by side | an effect per season, with its uncertainty; no annual figure | report with the uncertainty reached |

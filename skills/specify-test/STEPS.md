@@ -1,6 +1,6 @@
 # Steps, frontiers, tables
 
-Sources: the ERIGrid HTD guideline (`Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`, Test Specification section) and the Test Specification part of `Templates/ERIGrid_Test_Description_Template.docx` (v2.1), in https://github.com/ERIGrid2/holistic-test-description. Steps 6 and 7 are in `TEST-SYSTEM.md`.
+Sources: the ERIGrid HTD guideline (`Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`, Test Specification section) and the Test Specification part of `Templates/ERIGrid_Test_Description_Template.docx` (v2.1, with the evaluation additions accepted for v2.2: `docs/template-proposals/`), in https://github.com/ERIGrid2/holistic-test-description. Steps 6 and 7 are in `TEST-SYSTEM.md`.
 
 Labels used throughout the session and in all output files. **A label, once shown, keeps its number.** When an item is dropped, its label is retired and not reused, so later rounds and files never renumber (a dropped `CR3` leaves `CR1`, `CR2`, `CR4`).
 - `F1…`: factors;
@@ -108,7 +108,7 @@ The test design is the whole **test method**. It has four parts, and a short tes
 | Part | Says |
 |---|---|
 | **a) Method** | the idea of the test in one or two sentences, or the standard it follows |
-| **b) Protocol** | the course of one run, and the relevance of each event for the evaluation |
+| **b) Test protocol** | the course of one run, and the relevance of each event for the evaluation |
 | **c) Evaluation** | how the runs become a result, and the result an outcome |
 | **d) Variation and runs** | what varies between runs, and which runs are done |
 
@@ -118,7 +118,7 @@ Draft a) to c) together, before d): they decide which runs are needed. All four 
 
 When the test follows a standard, name it with the clause. Its protocol and evaluation then apply: state only deviations and what it leaves open. Look for one before proposing a method of your own.
 
-### b) Protocol
+### b) Test protocol
 
 What drives a run?
 
@@ -169,7 +169,7 @@ Evaluation table, one row per KPI, printed every round from step 5 on:
   - *A limit that a correct system could fail* (the QA leaves out a delay the test system has): record a change request, judge by the QA as it stands, and mark the results it affects.
   - *Characterization*: the numbers with their uncertainty, and what counts as an effect: the interval excludes zero, or, when the user names a smallest difference that matters, it lies beyond that difference. Ask for that difference, and accept that there is none.
   - *Many comparisons*: with many conditions, some 95 % intervals exclude zero by chance. Say how many were made, and draw no conclusion from a single one that stands alone.
-  - *Not tested*: a condition in which no run tests the criterion is reported so, never as passed.
+  - A condition that no run really tests is *not evaluated*, never passed.
   - *Validation*: who judges, on which evidence, and that the reasons are recorded.
 
 Then, per criterion, one line: the KPIs that decide it and how (from the Test Case), and **what may be concluded and what not** (conditions outside the scope).
