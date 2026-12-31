@@ -126,9 +126,14 @@ What drives a run?
 |---|---|---|
 | **event-driven** | steps, ramps, faults, operator actions | the sequence of the test |
 | **time-driven** | data that change by themselves (weather, demand) | `start`, `evaluation start`, `end` |
-| **static** | nothing changes; one steady state per run | condition set, steady (or solved), read |
+| **static** | nothing during the run: the settings are held, and one steady value is read (a load flow for one operating point, one point of an efficiency curve) | settings applied, steady (or solved), value read |
 
-Every protocol has at least the start and how the initial state is reached, the evaluated period or moment, and the end. Propose further events only where the test has them. A static protocol states its assumption: the result does not depend on what came before.
+Every protocol has at least the start and how the initial state is reached, the evaluated period or moment, and the end. Propose further events only where the test has them.
+
+**Static** describes the evaluation, not the system: time and the course of the run play no role in the result. It rests on an assumption: the same settings give the same value, whichever settings were run before. That is wrong for a system that remembers: a tap changer with a dead band can rest at two positions for the same voltage, a tank or a battery starts from the charge the last run left, a warm LED lamp gives less light than a cold one. So for a static test:
+- ask whether something in the test system remembers, and explain the question with an example from the user's system, not with the word "static";
+- if nothing does, say so in one sentence under `assumption` ("each operating point is calculated on its own, so the order of the runs does not matter");
+- if something does, bring it to the same start state before every run, or treat the test as event-driven. A quick check: run one point twice, once coming from a higher setting and once from a lower one.
 
 Event table, printed every round from step 5 on:
 

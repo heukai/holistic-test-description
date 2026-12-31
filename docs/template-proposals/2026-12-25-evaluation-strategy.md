@@ -136,7 +136,7 @@ for each condition c in scope:
 | time-driven | start, evaluation start, end | carries the test: the inputs follow data | one week with weather and demand data |
 | static | condition set, steady (or solved), read | none in the result; at most the wait until steady | load flow for many operating points, a characteristic curve |
 
-The static test is the limiting case. Its result is assumed not to depend on time or on what came before. This is an assumption about the system, and the protocol should state it: with hysteresis, or a dead band, it is wrong.
+The static test is the limiting case. The settings are held and one steady value is read. Its result is assumed not to depend on time or on which settings were run before. This is an assumption about the system, and the protocol should state it: with hysteresis, or a dead band, it is wrong.
 
 A check without any condition that is set and observed (reviewing a document, a mathematical proof) has no protocol in this sense. It is an inspection or an analysis, and outside what a Test Specification describes.
 
