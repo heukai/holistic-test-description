@@ -1,6 +1,6 @@
 # HTD Test Case: fields, order, focus checks
 
-Source: ERIGrid 2.0 Holistic Test Description, https://github.com/ERIGrid2/holistic-test-description (template v2.1: `Templates/ERIGrid_Test_Description_Template.docx`, with the evaluation additions accepted for v2.2: `docs/template-proposals/`; guideline: `Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`). Worked example: `Examples/BASIC_Light_Dimmer/`.
+Source: ERIGrid 2.0 Holistic Test Description, https://github.com/ERIGrid2/holistic-test-description (template v2.1: `Templates/ERIGrid_Test_Description_Template.docx`, to which this skill adds the evaluation entries: *Decided by*, *Compared with*, *Scope*, *If not reached* and the Evaluation Strategy; guideline: `Guidelines/ERIGrid_Holistic_Test_Description_and_Procedure_Guideline_wUncertainty.pdf`). Worked example: `Examples/BASIC_Light_Dimmer/`.
 
 ## Header
 
