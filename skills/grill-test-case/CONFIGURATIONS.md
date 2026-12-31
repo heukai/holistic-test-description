@@ -21,6 +21,8 @@ For every element in the material, ask: **does it exist in the real use case?** 
   - *physical*: the real thing (the OuI itself, a real bulb);
   - *emulated*: hardware standing in for it (a grid emulator for the LV grid, a DC supply for the PV generator);
   - *simulated*: a model standing in for it (a real-time simulation of the feeder).
+
+  The mode says how the **role** is realised, not whether the hardware is real. A controllable heat load that draws real heat is *emulated* when the role is a building with its occupants, and *physical* when the role is only "heat load". When the user's own files give a mode, keep it, and say so if this rule gives another.
 - **No**: it only emulates the interface to something, actuates, measures or automates. It is an **RI component** (an *interfacing component*: power amplifier, I/O, real-time platform, DAQ, test automation). Record its job (measures TM1, issues the test signal, logs data). It never enters the SuT. Its limits are **setup uncertainties**, and a limit that may distort a target metric is a candidate **test-bed characterization** (`RI.x → TS0.OuI`, see `QUALIFICATION.md`).
 
 An emulator is both: its *function* realises a role (emulated), its *hardware* is RI. The role goes in the SuT, named after what is emulated; the hardware and its limits go in the E-SC.

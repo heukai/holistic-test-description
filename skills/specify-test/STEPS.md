@@ -151,6 +151,8 @@ Event table, printed every round from step 5 on:
 - An event that did not happen, or that missing data could hide, gives no KPI value: state what happens to the run.
 - The exact times and values also go in the field *Evolution of system state and test signals*.
 - An event without relevance for the evaluation is a preparation (say so) or not needed. A KPI whose period no two events delimit cannot be evaluated: add the event.
+- **Several steps in one run**, each judged on its own: name the part of the run that belongs to each step (`far up` to `far down`), and give the KPI a value per part. Say which of the parts test which criterion.
+- **Before the main runs.** When something has to be found or confirmed first (gains re-checked, a set-point calculated from a rule), describe it apart from the protocol: what is run, what is calculated from it, the range in which it is accepted, and what happens otherwise. The values are frozen before the first main run.
 - Studies with different courses have a protocol each.
 - A flowchart (ASCII or Mermaid) when the course branches or the user asks.
 
@@ -167,7 +169,7 @@ Evaluation table, one row per KPI, printed every round from step 5 on:
 - **Runs used**: valid runs only, and for a verification only those that test the criterion. Report how many there were.
 - **Result over runs**: a **named method** (worst case, mean with confidence interval, mean of paired differences, regression, a standard's procedure). When no established method fits, a few lines of pseudocode: inputs, steps, output.
 - **Scope**: from the metric's scope in the Test Case; every factor is *compared* (its levels form a difference), *separate*, *across* or *fixed*.
-- **Uncertainty**: over what it is taken. Repeated measurements of one sample or of one random input are not independent samples: say what counts as one. A result that uses another test's result carries its uncertainty.
+- **Uncertainty**: over what it is taken (repetitions, samples, runs, uncertain model values), and whether it is that of one run or of a mean. Two or three repetitions give a very wide 95 % interval: say what width to expect before promising a precision. Repeated measurements of one sample or of one random input are not independent samples: say what counts as one. A result that uses another test's result carries its uncertainty.
 - **Decision**: the rule from result to outcome, one of *pass*, *fail*, *inconclusive*, *characterized*, *not evaluated*.
   - *Verification*, near the limit: when the measurement uncertainty matters, an **inconclusive zone** around the limit. An inconclusive run does not count as passed.
   - *Not applicable*: how a run counts when the KPI is undefined in it (an operation time when the limits were never left).
@@ -175,7 +177,11 @@ Evaluation table, one row per KPI, printed every round from step 5 on:
   - *Characterization*: the numbers with their uncertainty, and what counts as an effect: the interval excludes zero, or, when the user names a smallest difference that matters, it lies beyond that difference. Ask for that difference, and accept that there is none.
   - *Many comparisons*: with many conditions, some 95 % intervals exclude zero by chance. Say how many were made, and draw no conclusion from a single one that stands alone.
   - A condition that no run really tests is *not evaluated*, never passed.
+  - *Marks*: a circumstance that may explain a result (the source at its power limit, a part of the run that did not settle) gets a rule for what it does to the outcome, not only a remark. When the OuI is not what limits the result, the conclusion says what is.
+  - *Comparable alternatives*: a saving counts only if both alternatives did the job. State the condition, and test it for each partner under **every** condition of the comparison, the uncertain model values included: a reference that is set to just meet a limit fails as soon as a value is less favourable. The result names the partner that fell short.
   - *Validation*: who judges, on which evidence, and that the reasons are recorded.
+
+**Expected result.** Ask for it, or estimate it, per criterion, and write it down before the first run (in the summary, never in the rules). A result that differs is then a finding, or an error to look for.
 
 Then, per criterion, one line: the KPIs that decide it and how (from the Test Case), and **what may be concluded and what not** (conditions outside the scope).
 
@@ -207,6 +213,8 @@ Study table, printed every round from step 5 on:
 When the user asks for particular combinations, find the strategy or the split into studies that gives them. What the toolbox cannot express is an open point, not a run list.
 
 **Iterative designs.** When the next runs are to be chosen from the results so far, the studies are the first batch. State the model, the rule for choosing the next runs, the largest number of runs and the stopping rule. The DoE toolbox does not do this: record it under `open`.
+
+**Planning calculations** may show that a limit can be reached, that a run tests its criterion, and how long a run takes. They stop there: trying the variants until the result pleases is the test itself, done without its rules. Mark such numbers *(calculated)*, tell the user which runs were tried, and do not change a decision rule because of their result without the user's say.
 
 **Check back** once d) is drafted: do the runs deliver every row of the evaluation table, with the required uncertainty? If not, change the design, or narrow the conclusion with the user. The whole test design, evaluation included, is fixed before the first run.
 

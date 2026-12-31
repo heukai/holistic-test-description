@@ -67,7 +67,7 @@ There is no control function description for the dimmer. The signals are read fr
 
 | Event | When | What happens | Relevance for the evaluation |
 |---|---|---|---|
-| `start` | 0; dark reading taken before | bulb switched on at the 100 % level | preparation; the dark reading is subtracted from every flux |
+| `start` | 0 s | dark reading taken, then bulb switched on at the 100 % level | preparation; the dark reading is subtracted from every flux |
 | `light on` | after start: flux at ld:TS3.ss3.t2 above 10 times the dark reading for 1 s | the bulb gives light | guards warm: a bulb that is off is steady too; not reached: run invalid |
 | `warm` | after light on: flux at ld:TS3.ss3.t2 changes by less than 0.5 % over 15 min | the bulb has reached its operating temperature | the flux no longer depends on the bulb's temperature |
 | `set level` | after warm, or after waveform end of the level before: S:dimmed_output within 1 % of nominal of the level F2 for 2 s | the button has been held until the output RMS voltage reaches the level | the level that the results are assigned to is the measured one |

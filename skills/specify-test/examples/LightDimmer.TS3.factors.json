@@ -1,6 +1,6 @@
 {
   "format": "specify-test/factors",
-  "format_version": "0.4-draft",
+  "format_version": "0.5-draft",
   "test_description": "LightDimmer.test-description.json",
   "test_specification": "ld:TS3",
   "test_system_ref": "ld:TS3-SC-graph",
@@ -24,19 +24,19 @@
       "events": [
         {
           "label": "start",
-          "when": "0; dark reading taken before",
-          "what": "bulb switched on at the 100 % level",
+          "when": "0 s",
+          "what": "dark reading taken, then bulb switched on at the 100 % level",
           "relevance": "preparation; the dark reading is subtracted from every flux"
         },
         {
           "label": "light on",
-          "when": "after start: flux at ld:TS3.ss3.t2 above 10 times the dark reading for 1 s",
+          "when": "after start: flux at ld:TS3.ss3.t2 > 10 * dark reading for 1 s",
           "what": "the bulb gives light",
           "relevance": "guards warm: a bulb that is off is steady too; not reached: run invalid"
         },
         {
           "label": "warm",
-          "when": "after light on: flux at ld:TS3.ss3.t2 changes by less than 0.5 % over 15 min",
+          "when": "after light on: flux at ld:TS3.ss3.t2 changes < 0.5 % over 900 s",
           "what": "the bulb has reached its operating temperature",
           "relevance": "the flux no longer depends on the bulb's temperature"
         },
@@ -270,7 +270,7 @@
           ],
           "fixed": []
         },
-        "uncertainty": "95 % CI over the samples (n = 5 per type), not over the repetitions",
+        "uncertainty": "95 % CI for the mean over the samples (n = 5 per type), not over the repetitions",
         "decision": "characterized; no smallest difference that matters is named"
       }
     },
@@ -308,7 +308,7 @@
             "F2"
           ]
         },
-        "uncertainty": "95 % CI over the samples (n = 5 per type), not over the repetitions; includes the uncertainty of the TS1 baseline",
+        "uncertainty": "95 % CI for the mean over the samples (n = 5 per type), not over the repetitions; includes the uncertainty of the TS1 baseline",
         "decision": "characterized; the types differ if p < 0.05 (Welch's t-test over the samples); no smallest difference that matters is named"
       }
     },
@@ -343,7 +343,7 @@
           ],
           "fixed": []
         },
-        "uncertainty": "95 % CI over the samples (n = 5 per type), not over the repetitions",
+        "uncertainty": "95 % CI for the mean over the samples (n = 5 per type), not over the repetitions",
         "decision": "characterized; no smallest difference that matters is named"
       }
     }
